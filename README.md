@@ -4,7 +4,7 @@ DMET502 Computer Graphics, Winter 2026. Project 2: 3D World Navigation with a ho
 
 - **Theme:** an abandoned house. Scene 1 is the living room, Scene 2 the child's bedroom.
 - **Deadline:** Sat Dec 12, 2026, 11:59 PM.
-- **Plan, owners and status:** `docs/GUC_Project2_Requirements_Sheet_v2.xlsx`.
+- **Plan, owners and status:** `docs/GUC_Project2_Requirements_Sheet_v3.xlsx`.
 - **Spec:** `docs/DMET502 - Project 2 Description.pdf`.
 
 Keep this repo private.
