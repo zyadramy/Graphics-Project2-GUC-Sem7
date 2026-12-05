@@ -66,27 +66,34 @@ private:
         }
         directory = path.substr(0, path.find_last_of('/'));
 
-        processNode(scene->mRootNode, scene);
+        processNode(scene->mRootNode, scene, aiMatrix4x4()); // start from the identity
     }
 
-    // Assimp stores geometry in a tree of nodes (for skeletal/hierarchical
-    // transforms). We don't need the hierarchy for a static model, so this
-    // just flattens it: collect every mesh from every node into one list.
-    void processNode(aiNode* node, const aiScene* scene)
+    // Assimp stores geometry in a tree of nodes. Each node can move, turn and scale
+    // its meshes (mTransformation), on top of its parent's. This flattens the tree
+    // into one list of meshes and bakes each node's transform into the vertices;
+    // without that, parts of some models land in the wrong place or at the wrong
+    // size (the chandelier comes out 100 times too big).
+    void processNode(aiNode* node, const aiScene* scene, const aiMatrix4x4& parentTransform)
     {
+        aiMatrix4x4 transform = parentTransform * node->mTransformation;
         for (unsigned int i = 0; i < node->mNumMeshes; i++)
         {
             aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
-            meshes.push_back(processMesh(mesh, scene));
+            meshes.push_back(processMesh(mesh, scene, transform));
         }
         for (unsigned int i = 0; i < node->mNumChildren; i++)
-            processNode(node->mChildren[i], scene);
+            processNode(node->mChildren[i], scene, transform);
     }
 
     // Converts one aiMesh (Assimp's format) into our own Vertex/index/Texture
     // vectors, which is what our Mesh class (and our VAO layout) expects.
-    Mesh processMesh(aiMesh* mesh, const aiScene* scene)
+    Mesh processMesh(aiMesh* mesh, const aiScene* scene, const aiMatrix4x4& transform)
     {
+        // Normals need the inverse-transpose, so they stay at right angles to a scaled surface.
+        aiMatrix3x3 normalTransform = aiMatrix3x3(transform);
+        normalTransform.Inverse().Transpose();
+
         std::vector<Vertex> vertices;
         std::vector<unsigned int> indices;
         std::vector<Texture> textures;
@@ -94,10 +101,14 @@ private:
         for (unsigned int i = 0; i < mesh->mNumVertices; i++)
         {
             Vertex vertex;
-            vertex.Position = glm::vec3(mesh->mVertices[i].x, mesh->mVertices[i].y, mesh->mVertices[i].z);
+            aiVector3D p = transform * mesh->mVertices[i];
+            vertex.Position = glm::vec3(p.x, p.y, p.z);
 
             if (mesh->HasNormals())
-                vertex.Normal = glm::vec3(mesh->mNormals[i].x, mesh->mNormals[i].y, mesh->mNormals[i].z);
+            {
+                aiVector3D n = (normalTransform * mesh->mNormals[i]).Normalize();
+                vertex.Normal = glm::vec3(n.x, n.y, n.z);
+            }
             else
                 vertex.Normal = glm::vec3(0.0f, 1.0f, 0.0f);
 
