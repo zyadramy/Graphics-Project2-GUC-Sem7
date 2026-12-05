@@ -22,7 +22,8 @@ Keep this repo private.
 | `src/audio/`, `src/game/SoundEvents.h` | Project 1's sound system, for the bonus (AU1, AU2). |
 | `external/` | GLAD, GLFW 3.5.1, GLM and miniaudio, copied from Project 1. |
 | `assets/models/` | The imported models (see `assets/README.md`). |
-| `docs/` | The requirements sheet and the project PDF. |
+| `docs/` | The requirements sheet and the project PDF, the Scene 1 layout (`docs/layouts/`), and the video script (`docs/video-script.md`) with its title cards (`docs/video/cards/`). |
+| `tools/make_video_cards.ps1` | Rebuilds the video title cards with the team's names, the game's name and the credits (VD0). |
 
 ### Changes from the original files
 

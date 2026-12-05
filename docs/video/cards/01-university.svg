@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080">
+<title>Video card: University name and logo</title>
+<defs>
+<filter id="soft" x="-2%" y="-2%" width="104%" height="104%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="glow" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="14"/></filter>
+<radialGradient id="vignette" cx="50%" cy="50%" r="72%"><stop offset="50%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.9"/></radialGradient>
+<linearGradient id="band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="0.25" stop-color="#000" stop-opacity="0.6"/><stop offset="0.75" stop-color="#000" stop-opacity="0.6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="1920" height="1080" fill="#050506"/>
+<image href="bg-living-room.jpg" xlink:href="bg-living-room.jpg" x="0" y="0" width="1920" height="1080" preserveAspectRatio="xMidYMid slice" filter="url(#soft)"/>
+<rect width="1920" height="1080" fill="#040507" opacity="0.66"/>
+<rect x="0" y="520" width="1920" height="240" fill="url(#band)"/>
+<rect width="1920" height="1080" fill="url(#vignette)"/>
+<rect x="640" y="200" width="640" height="260" rx="18" fill="#F1ECE3" opacity="0.96"/>
+<image href="guc-logo.png" xlink:href="guc-logo.png" x="680" y="235" width="560" height="190" preserveAspectRatio="xMidYMid meet"/>
+<text x="960" y="630" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:92px;fill:#EFE7DA;font-weight:600">German University in Cairo</text>
+<text x="960" y="705" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:44px;fill:#A9C1D9">Media Engineering and Technology</text>
+</svg>
