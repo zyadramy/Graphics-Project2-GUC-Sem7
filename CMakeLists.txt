@@ -26,6 +26,7 @@ find_package(OpenGL REQUIRED)
 add_executable(OpenGLStarter
     src/main.cpp
     src/audio/miniaudio.cpp # AU1: the audio library, compiled once in its own file
+    src/model/stb_image.cpp # G7: stb_image, compiled once in its own file
 )
 
 target_include_directories(OpenGLStarter PRIVATE external/glad/include)

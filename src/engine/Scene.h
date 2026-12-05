@@ -1,0 +1,114 @@
+#pragma once
+// [G5] One room: its models, its lights, the spawn point, the walkable area and the room's box.
+// Both rooms are loaded at startup, so keys 1 and 2 switch between them at once (NV4).
+
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include <glm/glm.hpp>
+
+#include "SceneObject.h"
+#include "../model/shader.h"
+
+// [G5] What horror mode or an interaction changes on a light (LT5). The default values change nothing.
+struct LightLayer {
+    glm::vec3 color{1.0f};  // multiplies the light's colour (the red tint, HR3)
+    float intensity = 1.0f; // multiplies its intensity (dimming, flicker)
+    glm::vec3 offset{0.0f}; // moves it (a swaying chandelier)
+
+    void clear() { *this = LightLayer{}; }
+};
+
+// [G5] One light in a room (LT1-LT5). The on/off keys 7, 8 and 9 are shared by both rooms (LT5), so
+// on/off is kept outside the Scene and passed to finalColor().
+struct Light {
+    enum Type { Directional, Point, Spot };
+    Type type = Point;
+    std::string name;
+    glm::vec3 position{0.0f};               // Point and Spot
+    glm::vec3 direction{0.0f, -1.0f, 0.0f}; // Directional and Spot: the way the light travels
+    glm::vec3 color{1.0f};                  // its base colour (the L key changes it, LT6)
+    float intensity = 1.0f;
+    LightLayer interaction, horror;
+
+    // Base colour x on/off x the effect layers (LT5).
+    glm::vec3 finalColor(bool on) const
+    {
+        if (!on) return glm::vec3(0.0f);
+        return color * intensity * interaction.color * interaction.intensity * horror.color * horror.intensity;
+    }
+    glm::vec3 finalPosition() const { return position + interaction.offset + horror.offset; }
+};
+
+struct Scene {
+    std::string name;
+    std::vector<std::unique_ptr<Model>> models; // one per object, loaded once
+    std::vector<SceneObject> objects;
+    std::vector<Light> lights; // at most 1 directional and 2 point lights; the flashlight is the player's (LT4)
+
+    glm::vec3 spawn{0.0f};
+    float spawnYaw = -90.0f; // degrees; front = (cos yaw, 0, sin yaw), as in camera.h
+    glm::vec2 walkMin{-1.0f}, walkMax{1.0f};               // the walkable area on the floor, as (x, z) (SC4)
+    glm::vec3 roomMin{-1.0f, 0.0f, -1.0f}, roomMax{1.0f}; // the room's box, to frame Top, Front and Side (VW2-VW4)
+
+    // Loads a model and places it, with its origin at `position`, turned `ry` degrees about y.
+    // Returns the new object so the caller can set more fields. The reference is only valid until the
+    // next add(). A missing model prints a warning; its object stays in the list and draws nothing.
+    SceneObject& add(const std::string& id, const std::string& path, glm::vec3 position,
+                     float ry = 0.0f, glm::vec3 pivot = glm::vec3(0.0f))
+    {
+        models.push_back(std::make_unique<Model>(path));
+        if (!models.back()->loaded())
+            std::cerr << "WARNING: " << id << " has no model, skipped: " << path << std::endl;
+
+        SceneObject object;
+        object.id = id;
+        object.model = models.back().get();
+        object.position = position;
+        object.rotation.y = ry;
+        object.pivot = pivot;
+        objects.push_back(object);
+        return objects.back();
+    }
+
+    SceneObject* find(const std::string& id)
+    {
+        for (SceneObject& object : objects)
+            if (object.id == id)
+                return &object;
+        return nullptr;
+    }
+
+    // Draws every visible object: the opaque parts first, then the see-through ones (glass) with
+    // blending, so what's behind the glass shows through it.
+    void draw(Shader& shader) const
+    {
+        for (const SceneObject& object : objects)
+            if (object.visible && object.model)
+            {
+                setObjectUniforms(shader, object);
+                object.model->Draw(shader);
+            }
+
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glDepthMask(GL_FALSE); // glass doesn't hide glass drawn after it
+        for (const SceneObject& object : objects)
+            if (object.visible && object.model)
+            {
+                setObjectUniforms(shader, object);
+                object.model->DrawTransparent(shader);
+            }
+        glDepthMask(GL_TRUE);
+        glDisable(GL_BLEND);
+    }
+
+private:
+    static void setObjectUniforms(Shader& shader, const SceneObject& object)
+    {
+        shader.setMat4("model", object.modelMatrix());
+        shader.setVec3("tint", object.color());
+    }
+};
