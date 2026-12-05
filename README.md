@@ -17,7 +17,7 @@ Keep this repo private.
 | `src/main.cpp` | The game's entry point: the window, an OpenGL 3.3 core context and the render loop with depth testing (G1). For now it draws Scene 1 from a fixed camera at the spawn point. Esc quits. |
 | `src/shaders/` | Our vertex and fragment shaders for the models (G1). The lighting in `model.frag` is a placeholder until LT1. |
 | `src/model/` | The Lab 4 template's `camera.h`, `mesh.h`, `model.h`, `shader.h` and `stb_image.h`, plus `stb_image.cpp` (G7). |
-| `src/engine/SceneObject.h`, `src/engine/Scene.h` | The shared structs (G5). A `SceneObject` is a placed model: its starting position, rotation, scale, tint and pivot, plus separate interaction and horror layers that can each be cleared. A `Scene` is a room: its objects, lights, spawn point, walkable area and room box. |
+| `src/engine/SceneObject.h`, `src/engine/Scene.h` | The shared structs (G5). A `SceneObject` is a placed model: its starting position, rotation, scale, tint and pivot, plus separate interaction and horror layers that can each be cleared. `modelMatrix()` applies the layers' movement, and their rotation and scale about the pivot (G8). A `Scene` is a room: its objects, lights, spawn point, walkable area and room box. |
 | `src/game/Scene1.h` | Scene 1's models and lights, from the layout in `docs/layouts/` (SC1). |
 | `src/engine/Font.h` | Project 1's bitmap font, for the button labels and hints (G10). |
 | `src/engine/Picking.h` | Project 1's `pointInRect`, used by `Button.h`. |
@@ -72,7 +72,7 @@ The workflow is the same as in Project 1:
 
 The sheet's Plan tab has the full list:
 
-- **A:** G1, G5 and G7 are in: the window, the shared `Scene` and `SceneObject` structs, and the models drawn with their textures. Next: the layers in `SceneObject::modelMatrix()` (G8), then the lights (LT1).
+- **A:** G1, G5, G7 and G8 are in: the window, the shared `Scene` and `SceneObject` structs with each object's model matrix, and the models drawn with their textures. Next: the lights (LT1) and the HUD layer (G10).
 - **B:** movement, turning, first-person camera and boundaries on a placeholder floor (NV1-NV3, CM1, CM3, SC4).
 - **C and D:** room layouts (ART1, ART2) and the models (AS1, AS2), listed on the Assets tab.
 

@@ -21,7 +21,7 @@ inline void loadScene1(Scene& s)
 
     //     ID       model file                                                          position (x, y, z)            ry     pivot
     s.add("S1-01", dir + "Television_01/Television_01_1k.gltf",                         {-2.70f,  0.55f,  1.85f}, 90.0f);
-    s.add("S1-02", dir + "Rockingchair_01/Rockingchair_01_1k.gltf",                     { 1.47f, -0.10f, -0.26f}, 25.0f, {0.00f, 0.10f, 0.06f});
+    s.add("S1-02", dir + "Rockingchair_01/Rockingchair_01_1k.gltf",                     { 1.47f, -0.10f, -0.26f}, 25.0f, {0.00f, 1.12f, 0.18f}); // pivot: the centre of the runners' curve
     s.add("S1-03", dir + "fancy_picture_frame_01/fancy_picture_frame_01_1k.gltf",       {-0.30f,  1.63f, -2.49f},  0.0f, {0.00f, 0.23f, 0.01f});
     s.add("S1-04", dir + "mantel_clock_01/mantel_clock_01_1k.gltf",                     { 0.05f,  0.52f, -1.00f},  0.0f, {0.00f, 0.00f, 0.00f});
     s.add("S1-05", dir + "Sofa_01/Sofa_01_1k.gltf",                                     {-0.31f,  0.00f, -2.11f},  0.0f);
