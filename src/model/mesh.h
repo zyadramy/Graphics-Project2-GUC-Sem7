@@ -30,6 +30,23 @@ struct Texture {
     std::string path;
 };
 
+// [G7] A 1x1 white texture, made the first time it's needed. It's bound when a mesh has no colour
+// texture, or when its texture file is missing.
+inline unsigned int whiteTexture()
+{
+    static unsigned int id = 0;
+    if (id == 0)
+    {
+        const unsigned char white[4] = {255, 255, 255, 255};
+        glGenTextures(1, &id);
+        glBindTexture(GL_TEXTURE_2D, id);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, white);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    }
+    return id;
+}
+
 // A Mesh is one drawable piece of a model: its own vertices, indices, and
 // the textures that go with it. A Model is just a collection of these.
 class Mesh {
@@ -39,16 +56,24 @@ public:
     std::vector<Texture>      textures;
     unsigned int VAO;
 
-    Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, std::vector<Texture> textures)
-        : vertices(std::move(vertices)), indices(std::move(indices)), textures(std::move(textures))
+    // [G7] The material's colour, multiplied with the colour texture; its alpha is the opacity.
+    // With a texture it's white (plus the opacity); without one it's the material's own colour.
+    glm::vec4 color;
+    // [G7] See-through (glass): drawn after every opaque mesh, with blending (Model::DrawTransparent).
+    bool blend;
+
+    Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, std::vector<Texture> textures,
+         glm::vec4 color = glm::vec4(1.0f), bool blend = false)
+        : vertices(std::move(vertices)), indices(std::move(indices)), textures(std::move(textures)),
+          color(color), blend(blend)
     {
         setupMesh();
     }
 
     // Binds this mesh's textures to texture units, then draws it.
     // Shader uniforms are named "material.texture_diffuse1", "material.texture_diffuse2",
-    // "material.texture_specular1", etc. — your fragment shader must declare matching
-    // sampler2D uniforms (see model.frag).
+    // "material.texture_specular1", etc. Your fragment shader must declare matching
+    // sampler2D uniforms (see src/shaders/model.frag).
     void Draw(Shader& shader)
     {
         unsigned int diffuseNr = 1;
@@ -68,6 +93,15 @@ public:
             shader.setInt(("material." + name + number), i);
             glBindTexture(GL_TEXTURE_2D, textures[i].id);
         }
+        // [G7] No colour texture: bind the white one, so the mesh shows its own colour instead of
+        // the texture the previous mesh left bound (the chandelier's lamps have none).
+        if (diffuseNr == 1)
+        {
+            glActiveTexture(GL_TEXTURE0 + (unsigned int)textures.size());
+            glBindTexture(GL_TEXTURE_2D, whiteTexture());
+            shader.setInt("material.texture_diffuse1", (int)textures.size());
+        }
+        shader.setVec4("material.color", color);
         glActiveTexture(GL_TEXTURE0); // reset to a sane default for whatever draws next
 
         glBindVertexArray(VAO);

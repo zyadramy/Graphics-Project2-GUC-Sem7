@@ -1,123 +1,124 @@
+// [G1] The window, an OpenGL 3.3 core context and the render loop, with depth testing.
+// [G7] Draws Scene 1's models through src/model/model.h, using G5's Scene (src/engine/Scene.h).
 #define GLAD_GL_IMPLEMENTATION
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
+
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+
+#include <cmath>
+#include <filesystem>
 #include <iostream>
 
-const char* vertexShaderSrc = R"(
-#version 330 core
-layout (location = 0) in vec3 aPos;
-void main() {
-    gl_Position = vec4(aPos, 1.0);
-}
-)";
+#include "model/shader.h"
+#include "engine/Scene.h"
+#include "game/Scene1.h"
 
-const char* fragmentShaderSrc = R"(
-#version 330 core
-out vec4 FragColor;
-void main() {
-    FragColor = vec4(1.0, 0.5, 0.2, 1.0);
-}
-)";
+static int framebufferWidth = 1280;
+static int framebufferHeight = 720;
 
-GLuint compileShader(GLenum type, const char* src) {
-    GLuint shader = glCreateShader(type);
-    glShaderSource(shader, 1, &src, nullptr);
-    glCompileShader(shader);
-
-    int success;
-    glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
-    if (!success) {
-        char log[512];
-        glGetShaderInfoLog(shader, 512, nullptr, log);
-        std::cerr << "Shader compile error:\n" << log << "\n";
-    }
-    return shader;
+// Keeps the picture the size of the window when it's resized.
+static void onFramebufferResize(GLFWwindow*, int width, int height)
+{
+    framebufferWidth = width;
+    framebufferHeight = height;
+    glViewport(0, 0, width, height);
 }
 
-int main() {
-    if (!glfwInit()) {
-        std::cerr << "Failed to init GLFW\n";
+static void onGlfwError(int code, const char* description)
+{
+    std::cerr << "GLFW error " << code << ": " << description << std::endl;
+}
+
+// The model and shader paths are relative to the repo root. If the game was started from the build
+// folder (for example by VS Code's Run button), move up to the repo root.
+static void moveToRepoRoot()
+{
+    namespace fs = std::filesystem;
+    if (!fs::exists("assets") && fs::exists("../assets"))
+        fs::current_path("..");
+}
+
+int main()
+{
+    moveToRepoRoot();
+
+    glfwSetErrorCallback(onGlfwError);
+    if (!glfwInit())
+    {
+        std::cerr << "Failed to init GLFW" << std::endl;
         return -1;
     }
 
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
+    // OpenGL 3.3 core, as the spec asks and as our #version 330 core shaders need.
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-    GLFWwindow* window = glfwCreateWindow(800, 600, "Triangle", nullptr, nullptr);
-    if (!window) {
-        std::cerr << "Failed to create window\n";
+    GLFWwindow* window = glfwCreateWindow(framebufferWidth, framebufferHeight, "Nobody Home", nullptr, nullptr);
+    if (!window)
+    {
+        std::cerr << "Failed to create the window (OpenGL 3.3 core)" << std::endl;
         glfwTerminate();
         return -1;
     }
     glfwMakeContextCurrent(window);
+    glfwSwapInterval(1); // vsync
 
-    int version = gladLoadGL(glfwGetProcAddress);
-    if (version == 0) {
-        printf("Failed to initialize OpenGL context\n");
+    if (gladLoadGL(glfwGetProcAddress) == 0)
+    {
+        std::cerr << "Failed to initialize the OpenGL context" << std::endl;
+        glfwTerminate();
         return -1;
     }
+    std::cout << "OpenGL " << glGetString(GL_VERSION) << " on " << glGetString(GL_RENDERER) << std::endl;
 
-    glViewport(0, 0, 800, 600);
+    // On high-DPI screens the framebuffer can be bigger than the window, so ask for its real size.
+    glfwGetFramebufferSize(window, &framebufferWidth, &framebufferHeight);
+    glViewport(0, 0, framebufferWidth, framebufferHeight);
+    glfwSetFramebufferSizeCallback(window, onFramebufferResize);
 
-    // --- Shader program ---
-    GLuint vertexShader = compileShader(GL_VERTEX_SHADER, vertexShaderSrc);
-    GLuint fragmentShader = compileShader(GL_FRAGMENT_SHADER, fragmentShaderSrc);
+    glEnable(GL_DEPTH_TEST);
 
-    GLuint shaderProgram = glCreateProgram();
-    glAttachShader(shaderProgram, vertexShader);
-    glAttachShader(shaderProgram, fragmentShader);
-    glLinkProgram(shaderProgram);
+    Shader modelShader("src/shaders/model.vert", "src/shaders/model.frag");
 
-    int success;
-    glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
-    if (!success) {
-        char log[512];
-        glGetProgramInfoLog(shaderProgram, 512, nullptr, log);
-        std::cerr << "Shader link error:\n" << log << "\n";
-    }
+    // Scene 2 (the bedroom) gets a loadScene2 once its models are in (AS2, SC2).
+    double loadStart = glfwGetTime();
+    Scene livingRoom;
+    loadScene1(livingRoom);
+    std::cout << livingRoom.name << ": " << livingRoom.objects.size() << " models loaded in "
+              << (int)((glfwGetTime() - loadStart) * 1000.0) << " ms" << std::endl;
 
-    glDeleteShader(vertexShader);
-    glDeleteShader(fragmentShader);
+    // A fixed camera at the spawn point, at eye height, until the player and the cameras exist
+    // (NV1, NV2, CM1).
+    const float eyeHeight = 1.62f;
+    const float yaw = glm::radians(livingRoom.spawnYaw);
+    const float pitch = glm::radians(-12.0f);
+    const glm::vec3 eye = livingRoom.spawn + glm::vec3(0.0f, eyeHeight, 0.0f);
+    const glm::vec3 front(std::cos(yaw) * std::cos(pitch), std::sin(pitch), std::sin(yaw) * std::cos(pitch));
+    const glm::mat4 view = glm::lookAt(eye, eye + front, glm::vec3(0.0f, 1.0f, 0.0f));
 
-    // --- Triangle data ---
-    float vertices[] = {
-        -0.5f, -0.5f, 0.0f,
-         0.5f, -0.5f, 0.0f,
-         0.0f,  0.5f, 0.0f
-    };
+    while (!glfwWindowShouldClose(window))
+    {
+        if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
+            glfwSetWindowShouldClose(window, true);
 
-    GLuint VAO, VBO;
-    glGenVertexArrays(1, &VAO);
-    glGenBuffers(1, &VBO);
+        glClearColor(0.02f, 0.02f, 0.03f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    glBindVertexArray(VAO);
-
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
-
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    glBindVertexArray(0);
-
-    // --- Render loop ---
-    while (!glfwWindowShouldClose(window)) {
-        glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
-
-        glUseProgram(shaderProgram);
-        glBindVertexArray(VAO);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        if (framebufferWidth > 0 && framebufferHeight > 0) // 0 while the window is minimized
+        {
+            float aspect = (float)framebufferWidth / (float)framebufferHeight;
+            modelShader.use();
+            modelShader.setMat4("projection", glm::perspective(glm::radians(45.0f), aspect, 0.05f, 50.0f));
+            modelShader.setMat4("view", view);
+            livingRoom.draw(modelShader);
+        }
 
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
-
-    glDeleteVertexArrays(1, &VAO);
-    glDeleteBuffers(1, &VBO);
-    glDeleteProgram(shaderProgram);
 
     glfwTerminate();
     return 0;

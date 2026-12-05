@@ -12,17 +12,14 @@
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 
-// stb_image.h is a single-header image loader. It must have its
-// implementation compiled exactly ONCE in the whole project — this file is
-// where that happens via STB_IMAGE_IMPLEMENTATION. If you #include
-// <stb_image.h> anywhere else, do NOT define STB_IMAGE_IMPLEMENTATION again,
-// or you'll get "LNK2005: already defined" linker errors.
-#define STB_IMAGE_IMPLEMENTATION
+// stb_image.h is a single-header image loader. Its implementation is compiled once, in
+// stb_image.cpp (G7), so this file can be included from any .cpp file.
 #include "stb_image.h"
 
 #include "mesh.h"
 #include "shader.h"
 
+#include <cfloat>
 #include <string>
 #include <vector>
 #include <iostream>
@@ -30,25 +27,53 @@
 
 unsigned int TextureFromFile(const char* path, const std::string& directory);
 
+// [G7] Glass whose file has no transparency (alphaMode BLEND, but an opaque colour and a JPG
+// texture: the grandfather clock and the oil lamp) gets this opacity.
+constexpr float DefaultGlassOpacity = 0.35f;
+
+// [G5] A box around the model, in its own coordinates (metres), found from its vertices at load time.
+struct Box {
+    glm::vec3 min{0.0f}, max{0.0f};
+    glm::vec3 centre() const { return (min + max) * 0.5f; }
+    glm::vec3 size() const { return max - min; }
+};
+
 // Model: runs Assimp on a file (.obj, .fbx, .gltf, .dae, ...), walks the scene's node tree, and turns every piece of geometry it finds into a Mesh.
 class Model {
 public:
     std::vector<Texture> textures_loaded; // cache: don't load the same file twice
     std::vector<Mesh>    meshes;
     std::string directory;
+    std::string path;
+    Box box; // [G5] in the model's own coordinates
 
-    Model(const std::string& path)
+    Model(const std::string& path) : path(path)
     {
         loadModel(path);
     }
 
+    // [G7] False if the file was missing or couldn't be read. The model then draws nothing.
+    bool loaded() const { return !meshes.empty(); }
+
+    // [G7] Draws the opaque meshes. Draw the see-through ones (glass) with DrawTransparent, after
+    // every opaque mesh in the scene, with blending on (Scene::draw does both).
     void Draw(Shader& shader)
     {
-        for (unsigned int i = 0; i < meshes.size(); i++)
-            meshes[i].Draw(shader);
+        for (Mesh& mesh : meshes)
+            if (!mesh.blend)
+                mesh.Draw(shader);
+    }
+
+    void DrawTransparent(Shader& shader)
+    {
+        for (Mesh& mesh : meshes)
+            if (mesh.blend)
+                mesh.Draw(shader);
     }
 
 private:
+    glm::vec3 boxMin{FLT_MAX}, boxMax{-FLT_MAX}; // grown by every vertex while loading
+
     void loadModel(const std::string& path)
     {
         Assimp::Importer importer;
@@ -61,12 +86,17 @@ private:
 
         if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode)
         {
-            std::cerr << "ERROR::ASSIMP:: " << importer.GetErrorString() << std::endl;
+            // [G7] A missing model is skipped, not a crash: the game still runs.
+            std::cerr << "WARNING: model not loaded: " << path << " (" << importer.GetErrorString() << ")" << std::endl;
             return;
         }
-        directory = path.substr(0, path.find_last_of('/'));
+        // [G7] The textures are found next to the model file. Both / and \ work.
+        size_t slash = path.find_last_of("/\\");
+        directory = (slash == std::string::npos) ? "." : path.substr(0, slash);
 
         processNode(scene->mRootNode, scene, aiMatrix4x4()); // start from the identity
+        if (!meshes.empty())
+            box = {boxMin, boxMax};
     }
 
     // Assimp stores geometry in a tree of nodes. Each node can move, turn and scale
@@ -103,6 +133,8 @@ private:
             Vertex vertex;
             aiVector3D p = transform * mesh->mVertices[i];
             vertex.Position = glm::vec3(p.x, p.y, p.z);
+            boxMin = glm::min(boxMin, vertex.Position);
+            boxMax = glm::max(boxMax, vertex.Position);
 
             if (mesh->HasNormals())
             {
@@ -131,16 +163,39 @@ private:
                 indices.push_back(face.mIndices[j]);
         }
 
-        if (mesh->mMaterialIndex >= 0)
+        glm::vec4 color(1.0f);
+        bool blend = false;
+        if (mesh->mMaterialIndex < scene->mNumMaterials)
         {
             aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
             auto diffuseMaps = loadMaterialTextures(material, aiTextureType_DIFFUSE, "texture_diffuse");
             textures.insert(textures.end(), diffuseMaps.begin(), diffuseMaps.end());
             auto specularMaps = loadMaterialTextures(material, aiTextureType_SPECULAR, "texture_specular");
             textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
+
+            // [G7] The material's colour and opacity. glTF keeps them in its base colour (with
+            // alphaMode BLEND for glass); an OBJ's .mtl keeps them in Kd and d.
+            aiColor4D factor(1.0f, 1.0f, 1.0f, 1.0f);
+            if (material->Get(AI_MATKEY_BASE_COLOR, factor) != AI_SUCCESS)
+                material->Get(AI_MATKEY_COLOR_DIFFUSE, factor);
+            float opacity = factor.a;
+            float d = 1.0f;
+            if (material->Get(AI_MATKEY_OPACITY, d) == AI_SUCCESS && d < opacity)
+                opacity = d;
+            aiString alphaMode;
+            material->Get("$mat.gltf.alphaMode", 0, 0, alphaMode);
+            blend = std::strcmp(alphaMode.C_Str(), "BLEND") == 0 || opacity < 1.0f;
+            if (blend && opacity >= 1.0f)
+                opacity = DefaultGlassOpacity;
+            // With a colour texture, the texture gives the colour (an OBJ's Kd is often 0.8 and would
+            // darken it). Without one, the material's own colour is used (the chandelier's lamps).
+            if (diffuseMaps.empty())
+                color = glm::vec4(factor.r, factor.g, factor.b, opacity);
+            else
+                color = glm::vec4(1.0f, 1.0f, 1.0f, opacity);
         }
 
-        return Mesh(vertices, indices, textures);
+        return Mesh(vertices, indices, textures, color, blend);
     }
 
     std::vector<Texture> loadMaterialTextures(aiMaterial* mat, aiTextureType type, const std::string& typeName)
@@ -176,39 +231,37 @@ private:
 };
 
 // Loads an image file from disk into a new OpenGL texture and returns its ID.
+// [G7] If the file is missing, it prints a warning and returns the white texture.
 inline unsigned int TextureFromFile(const char* path, const std::string& directory)
 {
     std::string filename = directory + '/' + std::string(path);
 
-    unsigned int textureID;
-    glGenTextures(1, &textureID);
-
     int width, height, nrComponents;
     unsigned char* data = stbi_load(filename.c_str(), &width, &height, &nrComponents, 0);
-    if (data)
+    if (!data)
     {
-        GLenum format = GL_RGB;
-        if (nrComponents == 1)      format = GL_RED;
-        else if (nrComponents == 3) format = GL_RGB;
-        else if (nrComponents == 4) format = GL_RGBA;
-
-        glBindTexture(GL_TEXTURE_2D, textureID);
-        glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
-        glGenerateMipmap(GL_TEXTURE_2D);
-
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-        stbi_image_free(data);
-    }
-    else
-    {
-        std::cerr << "Texture failed to load at path: " << filename << std::endl;
-        stbi_image_free(data);
+        std::cerr << "WARNING: texture not loaded, drawn white: " << filename << std::endl;
+        return whiteTexture();
     }
 
+    GLenum format = GL_RGB;
+    if (nrComponents == 1)      format = GL_RED;
+    else if (nrComponents == 3) format = GL_RGB;
+    else if (nrComponents == 4) format = GL_RGBA;
+
+    unsigned int textureID;
+    glGenTextures(1, &textureID);
+    glBindTexture(GL_TEXTURE_2D, textureID);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1); // [G7] rows of any width (RGB rows aren't always a multiple of 4 bytes)
+    glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
+    glGenerateMipmap(GL_TEXTURE_2D);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    stbi_image_free(data);
     return textureID;
 }
 #endif

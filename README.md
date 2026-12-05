@@ -14,8 +14,11 @@ Keep this repo private.
 | Path | What it is |
 |---|---|
 | `CMakeLists.txt` | Project 1's CMake file (the course starter plus miniaudio), with Assimp added (G6). |
-| `src/main.cpp` | The course OpenGLStarter, unchanged. It opens a window and draws one triangle. The game starts here (G1). |
-| `src/model/` | The Lab 4 template's `camera.h`, `mesh.h`, `model.h`, `shader.h` and `stb_image.h`. |
+| `src/main.cpp` | The game's entry point: the window, an OpenGL 3.3 core context and the render loop with depth testing (G1). For now it draws Scene 1 from a fixed camera at the spawn point. Esc quits. |
+| `src/shaders/` | Our vertex and fragment shaders for the models (G1). The lighting in `model.frag` is a placeholder until LT1. |
+| `src/model/` | The Lab 4 template's `camera.h`, `mesh.h`, `model.h`, `shader.h` and `stb_image.h`, plus `stb_image.cpp` (G7). |
+| `src/engine/SceneObject.h`, `src/engine/Scene.h` | The shared structs (G5). A `SceneObject` is a placed model: its starting position, rotation, scale, tint and pivot, plus separate interaction and horror layers that can each be cleared. A `Scene` is a room: its objects, lights, spawn point, walkable area and room box. |
+| `src/game/Scene1.h` | Scene 1's models and lights, from the layout in `docs/layouts/` (SC1). |
 | `src/engine/Font.h` | Project 1's bitmap font, for the button labels and hints (G10). |
 | `src/engine/Picking.h` | Project 1's `pointInRect`, used by `Button.h`. |
 | `src/ui/Button.h` | Project 1's on-screen button, a starting point for the four view buttons (VW1). |
@@ -28,11 +31,15 @@ Keep this repo private.
 ### Changes from the original files
 
 - **`src/model/` headers:** `#include <glad/glad.h>` became the course's `<glad/gl.h>`, wrapped in `#ifndef GLAD_GL_H_`. GLAD's implementation sits outside its include guard, so including it a second time after `main.cpp` would define everything twice. Project 1's `Shapes.h` did the same.
-- **`model.h`:**
+- **`model.h` and `mesh.h`:**
   - `processNode` now applies each node's own transform. Without it, parts of four Scene 1 models land in the wrong place or at the wrong size: the chandelier, the Gothic cabinet and both clocks.
-  - It defines `STB_IMAGE_IMPLEMENTATION`, so include it in one `.cpp` file only.
+  - stb_image's implementation is compiled once in `stb_image.cpp` (G7), so `model.h` can be included from any `.cpp` file.
   - Create each `Model` after `gladLoadGL`, because it uploads textures.
-  - Give model paths with forward slashes, relative to the repo root, for example `assets/models/Sofa_01/Sofa_01_1k.gltf`. With backslashes it can't find the textures.
+  - Model paths are relative to the repo root, for example `assets/models/Sofa_01/Sofa_01_1k.gltf`. Both `/` and `\` work.
+  - A missing model or texture file prints a warning instead of crashing: the model draws nothing, the texture is drawn white.
+  - A mesh with no colour texture uses its material's colour (the chandelier's lamps) on a 1x1 white texture, instead of whatever texture was bound before it.
+  - Glass (glTF `alphaMode` BLEND) is drawn after every opaque mesh, with blending, so both clock faces show through it. `Model::Draw` draws the opaque meshes and `Model::DrawTransparent` the glass; `Scene::draw` does both.
+  - Each `Model` has a bounding `box` in its own coordinates, found from its vertices (G5).
 - **`Picking.h`:** Project 1's `laneAt` was removed because it used Project 1's lanes (`Config.h`).
 - **`SoundEvents.h`:** it still lists Project 1's sounds (laser, aliens, crystals). Replace them with the house sounds in AU2.
 
@@ -46,6 +53,7 @@ cmake --build build -j 8
 .\build\OpenGLStarter.exe
 ```
 
+- **Run:** from the repo root, as above. Started from `build/` it also works: it moves up to the repo root to find `assets/` and `src/shaders/`.
 - **First build:** it also compiles Assimp. That takes about 2 minutes with `-j 8` (8 parallel jobs), or 5 minutes or more without `-j`. Later builds only recompile our own files.
 - **After pulling a change to `CMakeLists.txt`:** run the first line again.
 - **Ninja:** works too, with `cmake -S . -B build -G Ninja`.
@@ -64,7 +72,7 @@ The workflow is the same as in Project 1:
 
 The sheet's Plan tab has the full list:
 
-- **A:** G6. Assimp is now in the build. Next, load one of the chosen Poly Haven models with its textures through `src/model/model.h`.
+- **A:** G1, G5 and G7 are in: the window, the shared `Scene` and `SceneObject` structs, and the models drawn with their textures. Next: the layers in `SceneObject::modelMatrix()` (G8), then the lights (LT1).
 - **B:** movement, turning, first-person camera and boundaries on a placeholder floor (NV1-NV3, CM1, CM3, SC4).
 - **C and D:** room layouts (ART1, ART2) and the models (AS1, AS2), listed on the Assets tab.
 
