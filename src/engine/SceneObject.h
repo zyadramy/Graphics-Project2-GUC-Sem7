@@ -10,6 +10,15 @@
 
 #include "../model/model.h"
 
+// [G8] Turns m by the given angles in degrees: about y (turn), then x (tip forward or back), then z
+// (tip sideways), on the model's own axes: m * Ry * Rx * Rz.
+inline glm::mat4 rotateDegrees(glm::mat4 m, const glm::vec3& degrees)
+{
+    m = glm::rotate(m, glm::radians(degrees.y), glm::vec3(0.0f, 1.0f, 0.0f));
+    m = glm::rotate(m, glm::radians(degrees.x), glm::vec3(1.0f, 0.0f, 0.0f));
+    return glm::rotate(m, glm::radians(degrees.z), glm::vec3(0.0f, 0.0f, 1.0f));
+}
+
 // [G5] What an interaction or horror mode changes on an object. The default values change nothing.
 struct Layer {
     glm::vec3 offset{0.0f};   // movement in metres, added to the position (world axes)
@@ -35,16 +44,22 @@ struct SceneObject {
     Layer horror;      // set by horror mode (HR4), and off while an interaction runs (T10)
     bool visible = true; // e.g. the ceiling is hidden in Top view (VW2)
 
-    // Placement: T(position) * R * S.
-    // [G8] still to add: the layers' movement on the position, and their rotation and scale about the
-    // pivot: T(pivot) * Ra * Sa * T(-pivot) after S.
+    // [G8] Model = T(position + movement) * R * S * T(pivot) * Ra * Sa * T(-pivot).
+    // T, R and S place the model from its starting values, so its origin lands on `position` whatever
+    // its scale. Ra and Sa are the layers' rotation and scale, applied about the pivot in the model's own
+    // coordinates: the rocking chair rocks on its runners, the picture frame swings from its nail, the
+    // mantel clock grows from its base. The layers' movement is added to the position (world axes).
+    // With both layers cleared, this is T(position) * R * S again, so a reset is exact (IN4, HR1).
     glm::mat4 modelMatrix() const
     {
-        glm::mat4 m = glm::translate(glm::mat4(1.0f), position);
-        m = glm::rotate(m, glm::radians(rotation.y), glm::vec3(0.0f, 1.0f, 0.0f));
-        m = glm::rotate(m, glm::radians(rotation.x), glm::vec3(1.0f, 0.0f, 0.0f));
-        m = glm::rotate(m, glm::radians(rotation.z), glm::vec3(0.0f, 0.0f, 1.0f));
-        return glm::scale(m, scale);
+        glm::mat4 m = glm::translate(glm::mat4(1.0f), position + interaction.offset + horror.offset);
+        m = rotateDegrees(m, rotation);
+        m = glm::scale(m, scale);
+
+        m = glm::translate(m, pivot);
+        m = rotateDegrees(m, interaction.rotation + horror.rotation);
+        m = glm::scale(m, interaction.scale * horror.scale);
+        return glm::translate(m, -pivot);
     }
 
     // The colour the shader multiplies the texture by: the starting tint times both layers.
