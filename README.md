@@ -14,12 +14,13 @@ Keep this repo private.
 | Path | What it is |
 |---|---|
 | `CMakeLists.txt` | Project 1's CMake file (the course starter plus miniaudio), with Assimp added (G6). |
-| `src/main.cpp` | The game's entry point: the window, an OpenGL 3.3 core context and the render loop with depth testing (G1). For now it draws Scene 1 and the player model at the spawn point, from a fixed camera over the player's shoulder. Esc quits. |
+| `src/main.cpp` | The game's entry point: the window, an OpenGL 3.3 core context and the render loop with depth testing (G1). For now it draws Scene 1 and the player model at the spawn point, from a fixed camera over the player's shoulder. H toggles horror mode. Esc quits. |
 | `src/shaders/` | Our vertex and fragment shaders for the models (G1). The lighting in `model.frag` is a placeholder until LT1. |
 | `src/model/` | The Lab 4 template's `camera.h`, `mesh.h`, `model.h`, `shader.h` and `stb_image.h`, plus `stb_image.cpp` (G7). |
 | `src/engine/SceneObject.h`, `src/engine/Scene.h` | The shared structs (G5). A `SceneObject` is a placed model: its starting position, rotation, scale, tint and pivot, plus separate interaction and horror layers that can each be cleared. `modelMatrix()` applies the layers' movement, and their rotation and scale about the pivot (G8). A `Scene` is a room: its objects, lights, spawn point, walkable area and room box. |
 | `src/game/Scene1.h` | Scene 1's models and lights, from the layout in `docs/layouts/` (SC1). |
 | `src/game/PlayerModel.h` | The player model (PL1), loaded once for both rooms. `draw(shader, position, yaw)` stands it on the floor at the player's position, 1.8 m tall, facing the yaw, with its own model matrix. `phonePosition(position, yaw)` is where the flashlight starts (LT4). |
+| `src/game/Horror.h` | Horror mode (HR1, HR4). H turns it on and off; the TV flickers, the rocking chair rocks, the picture frame swings and the chandelier sways (`horrorMotions()`, where Scene 2's motions go too). It eases in and out and only writes each object's horror layer, so turning it off restores everything exactly. `pause(id, true)` stills one object while its interaction runs (T10). |
 | `src/engine/Font.h` | Project 1's bitmap font, for the button labels and hints (G10). |
 | `src/engine/Picking.h` | Project 1's `pointInRect`, used by `Button.h`. |
 | `src/ui/Button.h` | Project 1's on-screen button, a starting point for the four view buttons (VW1). |
