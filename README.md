@@ -35,6 +35,7 @@ Keep this repo private.
 | `assets/models/` | The imported models (see `assets/README.md`). |
 | `docs/` | The requirements sheet and the project PDF, the Scene 1 layout (`docs/layouts/`), and the video script (`docs/video-script.md`) with its title cards (`docs/video/cards/`). |
 | `tools/make_video_cards.ps1` | Rebuilds the video title cards with the team's names, the game's name and the credits (VD0). |
+| `tools/make_scene2_plan.py` | Draws the Scene 2 top-down plan (`docs/layouts/scene2_bedroom_plan.svg`) for the bedroom layout, `docs/layouts/scene2_bedroom_layout.md` (ART2); its first lines say how to export the PNG. |
 
 ### Changes from the original files
 
