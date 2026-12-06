@@ -7,6 +7,7 @@ Every model is listed on the **Assets** tab of `docs/GUC_Project2_Requirements_S
 - Poly Haven models are CC0 (no credit needed). Download the glTF with 1k textures, not the FBX: some FBX downloads have `.exr` texture files, which `stb_image` can't read.
 - Check each model's size against the dimensions on its Poly Haven page: some glTF files load at the wrong scale.
 - Sketchfab models are usually CC-BY: write the author on the Assets tab so the video can credit them.
+- `models/tv_stand/` (SC1) isn't downloaded: it's a box we wrote, textured with the colour map in `models/wooden_bookshelf_worn/`, so keep that folder.
 
 The submission zip doesn't need assets (PDF p5), but the team shares them through this folder.
 

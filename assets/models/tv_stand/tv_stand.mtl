@@ -1,0 +1,6 @@
+# [SC1] TV stand material: the bookshelf's colour map, used from its own folder (not copied).
+newmtl stand_wood
+Kd 1.000 1.000 1.000
+d 1.0
+illum 1
+map_Kd ../wooden_bookshelf_worn/textures/wooden_bookshelf_worn_diff_1k.jpg
