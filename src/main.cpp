@@ -2,6 +2,8 @@
 // [G7] Draws Scene 1's models through src/model/model.h, using G5's Scene (src/engine/Scene.h).
 // [PL1] Draws the player model at the spawn point (src/game/PlayerModel.h).
 // [HR1] H toggles horror mode (src/game/Horror.h).
+// [G10] [VW1-VW4] Draws the HUD over the scene (src/ui/Hud.h) with the four view buttons, and switches
+// to the Top, Front and Side cameras (src/game/Views.h).
 #define GLAD_GL_IMPLEMENTATION
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
@@ -18,6 +20,8 @@
 #include "game/Scene1.h"
 #include "game/PlayerModel.h"
 #include "game/Horror.h"
+#include "ui/Hud.h"       // [G10]
+#include "game/Views.h"   // [VW1-VW4]
 
 static int framebufferWidth = 1280;
 static int framebufferHeight = 720;
@@ -113,10 +117,16 @@ int main()
     // [HR1] Horror mode, off at the start.
     Horror horror;
 
+    // [G10] [VW1-VW4] The HUD layer, and the four views with their buttons.
+    Hud hud;
+    hud.init();
+    Views views;
+
     while (!glfwWindowShouldClose(window))
     {
         if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
             glfwSetWindowShouldClose(window, true);
+        views.update(window, framebufferWidth, framebufferHeight); // [VW1] T, F, G, P and clicks on the buttons
 
         // [HR1, HR4] H toggles horror mode; it moves the active scene's objects on their own.
         horror.handleKey(window);
@@ -131,8 +141,20 @@ int main()
             modelShader.use();
             modelShader.setMat4("projection", glm::perspective(glm::radians(45.0f), aspect, 0.05f, 50.0f));
             modelShader.setMat4("view", view);
+            if (views.ortho()) // [VW2-VW4] Top, Front and Side: the view's own camera, framing the whole room
+            {
+                modelShader.setMat4("projection", views.projection(livingRoom, framebufferWidth, framebufferHeight));
+                modelShader.setMat4("view", views.view(livingRoom));
+            }
+            views.beginDraw(livingRoom, player); // [VW2-VW4] hides the view's walls; keeps the player shown
             player.draw(modelShader, playerPosition, playerYaw); // before the room, which draws its glass last
             livingRoom.draw(modelShader);
+            views.endDraw();
+
+            // [G10] The HUD, after the 3D scene: the view buttons (VW1).
+            hud.begin(framebufferWidth, framebufferHeight);
+            views.drawHud(hud, framebufferWidth);
+            hud.end();
         }
 
         glfwSwapBuffers(window);
