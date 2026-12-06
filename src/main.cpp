@@ -1,6 +1,7 @@
 // [G1] The window, an OpenGL 3.3 core context and the render loop, with depth testing.
 // [G7] Draws Scene 1's models through src/model/model.h, using G5's Scene (src/engine/Scene.h).
 // [PL1] Draws the player model (src/game/PlayerModel.h). [PL2] It follows the player and faces the yaw.
+// [AU1] Starts the audio (src/audio/Audio.h): the looping background music.
 // [NV1-NV3] [SC4] [CM1-CM3] Moves the player with the keys (src/game/Player.h) and places the first- or
 // third-person camera (src/game/Cameras.h). P (through Views) switches first and third person.
 // [HR1] H toggles horror mode (src/game/Horror.h): [HR4] objects move, [HR2] the camera shakes, [HR3] the lights change.
@@ -21,6 +22,7 @@
 #include <iostream>
 
 #include "model/shader.h"
+#include "audio/Audio.h" // [AU1]
 #include "engine/Scene.h"
 #include "engine/Lighting.h" // [LT1]
 #include "game/Scene1.h"
@@ -121,6 +123,11 @@ int main()
 
     // [HR1] Horror mode, off at the start.
     Horror horror;
+
+    // [AU1] The sound engine and its looping background music. With no audio device the game runs silently.
+    Audio audio;
+    if (!audio.start())
+        std::cout << "No audio device found: playing without sound" << std::endl;
 
     // [G10] [VW1-VW4] The HUD layer, and the four views with their buttons.
     Hud hud;
