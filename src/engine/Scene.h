@@ -31,6 +31,8 @@ struct Light {
     glm::vec3 direction{0.0f, -1.0f, 0.0f}; // Directional and Spot: the way the light travels
     glm::vec3 color{1.0f};                  // its base colour (the L key changes it, LT6)
     float intensity = 1.0f;
+    float linear = 0.35f, quadratic = 0.44f;    // [LT3] Point and Spot: falloff = 1 / (1 + linear d + quadratic d^2), d in metres
+    float innerCone = 12.5f, outerCone = 17.5f; // [LT4] Spot: full light up to innerCone degrees from the centre, none past outerCone
     LightLayer interaction, horror;
 
     // Base colour x on/off x the effect layers (LT5).
@@ -46,7 +48,7 @@ struct Scene {
     std::string name;
     std::vector<std::unique_ptr<Model>> models; // one per object, loaded once
     std::vector<SceneObject> objects;
-    std::vector<Light> lights; // at most 1 directional and 2 point lights; the flashlight is the player's (LT4)
+    std::vector<Light> lights; // at most 1 directional and 2 point lights; the flashlight is the player's (LT4, Lighting.h)
 
     glm::vec3 spawn{0.0f};
     float spawnYaw = -90.0f; // degrees; front = (cos yaw, 0, sin yaw), as in camera.h
@@ -103,6 +105,7 @@ struct Scene {
             }
         glDepthMask(GL_TRUE);
         glDisable(GL_BLEND);
+        shader.setVec3("emissive", glm::vec3(0.0f)); // [LT1] so what's drawn next doesn't glow
     }
 
 private:
@@ -110,5 +113,6 @@ private:
     {
         shader.setMat4("model", object.modelMatrix());
         shader.setVec3("tint", object.color());
+        shader.setVec3("emissive", object.emissive()); // [LT1]
     }
 };

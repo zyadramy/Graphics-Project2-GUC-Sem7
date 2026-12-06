@@ -61,11 +61,14 @@ public:
     glm::vec4 color;
     // [G7] See-through (glass): drawn after every opaque mesh, with blending (Model::DrawTransparent).
     bool blend;
+    // [LT1] The material's glow colour from the file (glTF emissiveFactor): the oil lamp's flame.
+    // Black for everything else.
+    glm::vec3 emissive;
 
     Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, std::vector<Texture> textures,
-         glm::vec4 color = glm::vec4(1.0f), bool blend = false)
+         glm::vec4 color = glm::vec4(1.0f), bool blend = false, glm::vec3 emissive = glm::vec3(0.0f))
         : vertices(std::move(vertices)), indices(std::move(indices)), textures(std::move(textures)),
-          color(color), blend(blend)
+          color(color), blend(blend), emissive(emissive)
     {
         setupMesh();
     }
@@ -102,6 +105,7 @@ public:
             shader.setInt("material.texture_diffuse1", (int)textures.size());
         }
         shader.setVec4("material.color", color);
+        shader.setVec3("material.emissive", emissive); // [LT1]
         glActiveTexture(GL_TEXTURE0); // reset to a sane default for whatever draws next
 
         glBindVertexArray(VAO);

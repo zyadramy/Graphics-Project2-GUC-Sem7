@@ -6,6 +6,7 @@
 // [HR1] H toggles horror mode (src/game/Horror.h).
 // [G10] [VW1-VW4] Draws the HUD over the scene (src/ui/Hud.h) with the four view buttons, and switches
 // to the Top, Front and Side cameras (src/game/Views.h).
+// [LT1-LT5] Lights the models with the room's lights and the phone flashlight (src/engine/Lighting.h).
 #define GLAD_GL_IMPLEMENTATION
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
@@ -19,6 +20,7 @@
 
 #include "model/shader.h"
 #include "engine/Scene.h"
+#include "engine/Lighting.h" // [LT1]
 #include "game/Scene1.h"
 #include "game/PlayerModel.h"
 #include "game/Horror.h"
@@ -121,11 +123,17 @@ int main()
     Views views;
     views.togglePerspective = [&cameras] { cameras.togglePerspective(); }; // [VW5] P and the Perspective button
 
+    // [LT1-LT5] The lights' on/off keys 7, 8 and 9 (by Light::Type), kept outside the rooms so they
+    // stay as they are after a room switch, and the phone flashlight, which belongs to the player.
+    bool lightsOn[3] = {true, true, true};
+    Light flashlight = makeFlashlight();
+
     while (!glfwWindowShouldClose(window))
     {
         if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
             glfwSetWindowShouldClose(window, true);
         views.update(window, framebufferWidth, framebufferHeight); // [VW1] T, F, G, P and clicks on the buttons
+        handleLightKeys(window, lightsOn);                         // [LT5] 7, 8 and 9
 
         // [HR1, HR4] H toggles horror mode; it moves the active scene's objects on their own.
         horror.handleKey(window);
@@ -153,6 +161,11 @@ int main()
                 modelShader.setMat4("projection", views.projection(livingRoom, framebufferWidth, framebufferHeight));
                 modelShader.setMat4("view", views.view(livingRoom));
             }
+            // [LT4] The flashlight: from the phone, where the player looks (yaw and pitch), never the camera.
+            aimFlashlight(flashlight, player.phonePosition(walker.position, walker.yaw), walker.lookDirection());
+            // [LT1] The lights, and the camera position for the highlights (in Top, Front and Side, the view's own).
+            uploadLights(modelShader, livingRoom, flashlight, lightsOn,
+                         views.ortho() ? cameraPosition(views.view(livingRoom)) : cameras.current.position);
             views.beginDraw(livingRoom, player); // [VW2-VW4] hides the view's walls; keeps the player shown
             player.draw(modelShader, playerPosition, playerYaw); // before the room, which draws its glass last
             livingRoom.draw(modelShader);

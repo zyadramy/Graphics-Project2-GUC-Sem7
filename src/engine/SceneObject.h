@@ -25,6 +25,7 @@ struct Layer {
     glm::vec3 rotation{0.0f}; // degrees about the pivot, on the model's own axes (rocking, swinging)
     glm::vec3 scale{1.0f};    // about the pivot
     glm::vec3 tint{1.0f};     // multiplies the texture colour (1 = unchanged)
+    glm::vec3 glow{0.0f};     // [LT1] added glow, unaffected by the lights (a TV screen turning on); 0 = none
 
     void clear() { *this = Layer{}; }
 };
@@ -38,6 +39,7 @@ struct SceneObject {
     glm::vec3 rotation{0.0f}; // degrees about x, y and z; the layout's ry is rotation.y
     glm::vec3 scale{1.0f};
     glm::vec3 tint{1.0f};
+    glm::vec3 glow{0.0f};     // [LT1] its own glow colour, on its texture colours whatever the lights; 0 = none
     glm::vec3 pivot{0.0f};    // in the model's own coordinates (the Assets sheet's Pivot column)
 
     Layer interaction; // set while E plays the object's animation (IN1-IN4), cleared after it
@@ -64,6 +66,9 @@ struct SceneObject {
 
     // The colour the shader multiplies the texture by: the starting tint times both layers.
     glm::vec3 color() const { return tint * interaction.tint * horror.tint; }
+
+    // [LT1] The glow the shader adds (its `emissive` uniform): the starting glow plus both layers'.
+    glm::vec3 emissive() const { return glow + interaction.glow + horror.glow; }
 
     // The centre of the model's box in the world: for the E range test (IN2) and the close-up camera (OB3).
     glm::vec3 centre() const

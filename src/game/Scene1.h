@@ -2,7 +2,8 @@
 // [SC1] Scene 1, the living room, from its layout (docs/layouts/scene1_living_room_layout.md, ART1).
 // Each position is where the model's origin goes; ry is its turn about y in degrees (0 faces +z);
 // the pivots are in the model's own coordinates (the Assets sheet's Pivot column).
-// Still to come: the room shell (SC3), the TV stand, the interactions (OB1) and the lights' tuning (LT5).
+// Still to come: the room shell (SC3), the TV stand, the interactions (OB1) and the lights' final tuning
+// once the walls are in (LT5).
 
 #include <string>
 
@@ -34,19 +35,35 @@ inline void loadScene1(Scene& s)
     s.add("S1-12", dir + "ArmChair_01/ArmChair_01_1k.gltf",                             {-1.72f,  0.00f, -0.74f}, 70.0f); // spare
     s.add("S1-13", dir + "GothicCabinet_01/GothicCabinet_01_1k.gltf",                   {-2.10f,  0.00f, -2.01f},  0.0f); // spare
 
-    // The layout's lights. The shader doesn't use them yet (LT1); LT5 tunes them.
+    // The layout's lights, lit by src/shaders/model.frag (LT1). The flashlight is the player's (LT4).
+    // [LT2] The moonlight lights every surface that faces the window, all over the room.
     Light moon;
     moon.type = Light::Directional;
     moon.name = "Moonlight";
     moon.direction = glm::normalize(glm::vec3(0.83f, -0.51f, -0.18f)); // in through the window on the left wall
     moon.color = glm::vec3(0.5f, 0.6f, 1.0f);
-    moon.intensity = 0.4f; // dim: with no shadows it lights the whole room
+    moon.intensity = 0.55f; // dim: with no shadows it lights the whole room
     s.lights.push_back(moon);
 
+    // [LT3] The oil lamp: a warm pool of light that fades within about 2 m.
     Light lamp;
     lamp.type = Light::Point;
     lamp.name = "Oil lamp";
     lamp.position = glm::vec3(-0.75f, 1.00f, -1.00f); // the flame of S1-11
     lamp.color = glm::vec3(1.0f, 0.75f, 0.45f);
+    lamp.intensity = 2.2f;
+    lamp.linear = 0.7f;
+    lamp.quadratic = 1.8f;
     s.lights.push_back(lamp);
+
+    // [LT3] The chandelier: the second point light, dimmer, from high up, so it reaches further.
+    Light chandelier;
+    chandelier.type = Light::Point;
+    chandelier.name = "Chandelier";
+    chandelier.position = glm::vec3(-0.30f, 2.35f, -0.61f); // the middle of S1-10's ring of bulbs
+    chandelier.color = glm::vec3(1.0f, 0.85f, 0.6f);
+    chandelier.intensity = 0.9f;
+    chandelier.linear = 0.35f;
+    chandelier.quadratic = 0.44f;
+    s.lights.push_back(chandelier);
 }
