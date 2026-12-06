@@ -3,7 +3,7 @@
 // [PL1] Draws the player model (src/game/PlayerModel.h). [PL2] It follows the player and faces the yaw.
 // [NV1-NV3] [SC4] [CM1-CM3] Moves the player with the keys (src/game/Player.h) and places the first- or
 // third-person camera (src/game/Cameras.h). P (through Views) switches first and third person.
-// [HR1] H toggles horror mode (src/game/Horror.h).
+// [HR1] H toggles horror mode (src/game/Horror.h): [HR4] objects move, [HR2] the camera shakes, [HR3] the lights change.
 // [G10] [VW1-VW4] Draws the HUD over the scene (src/ui/Hud.h) with the four view buttons, and switches
 // to the Top, Front and Side cameras (src/game/Views.h).
 // [LT1-LT5] Lights the models with the room's lights and the phone flashlight (src/engine/Lighting.h).
@@ -138,6 +138,7 @@ int main()
         // [HR1, HR4] H toggles horror mode; it moves the active scene's objects on their own.
         horror.handleKey(window);
         horror.update(livingRoom, glfwGetTime());
+        horror.updateLights(livingRoom, flashlight); // [HR3] red lights, flickering lamps, failing flashlight
 
         // [G9] [NV1-NV3] [SC4] Move and turn the player by this frame's time, then place the camera.
         const float dt = frameClock.tick();
@@ -155,11 +156,11 @@ int main()
             float aspect = (float)framebufferWidth / (float)framebufferHeight;
             modelShader.use();
             modelShader.setMat4("projection", glm::perspective(glm::radians(45.0f), aspect, 0.05f, 50.0f));
-            modelShader.setMat4("view", view);
+            modelShader.setMat4("view", horror.shake() * view); // [HR2] the shake is the identity when horror mode is off
             if (views.ortho()) // [VW2-VW4] Top, Front and Side: the view's own camera, framing the whole room
             {
                 modelShader.setMat4("projection", views.projection(livingRoom, framebufferWidth, framebufferHeight));
-                modelShader.setMat4("view", views.view(livingRoom));
+                modelShader.setMat4("view", horror.shake() * views.view(livingRoom)); // [HR2]
             }
             // [LT4] The flashlight: from the phone, where the player looks (yaw and pitch), never the camera.
             aimFlashlight(flashlight, player.phonePosition(walker.position, walker.yaw), walker.lookDirection());

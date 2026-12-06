@@ -4,3 +4,5 @@ cmake-build-*/
 *.exe
 *.o
 *.obj
+# but keep the models' .obj files (the TV stand, SC1)
+!assets/models/**/*.obj

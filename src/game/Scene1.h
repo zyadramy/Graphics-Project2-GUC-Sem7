@@ -2,8 +2,8 @@
 // [SC1] Scene 1, the living room, from its layout (docs/layouts/scene1_living_room_layout.md, ART1).
 // Each position is where the model's origin goes; ry is its turn about y in degrees (0 faces +z);
 // the pivots are in the model's own coordinates (the Assets sheet's Pivot column).
-// Still to come: the room shell (SC3), the TV stand, the interactions (OB1) and the lights' final tuning
-// once the walls are in (LT5).
+// Still to come: the room shell (SC3), the interactions (OB1) and the lights' final tuning once the walls
+// are in (LT5).
 
 #include <string>
 
@@ -34,6 +34,8 @@ inline void loadScene1(Scene& s)
     s.add("S1-11", dir + "vintage_oil_lamp/vintage_oil_lamp_1k.gltf",                   {-0.75f,  0.52f, -1.00f},  0.0f);
     s.add("S1-12", dir + "ArmChair_01/ArmChair_01_1k.gltf",                             {-1.72f,  0.00f, -0.74f}, 70.0f); // spare
     s.add("S1-13", dir + "GothicCabinet_01/GothicCabinet_01_1k.gltf",                   {-2.10f,  0.00f, -2.01f},  0.0f); // spare
+    // [SC1] The TV stand: a plain box (not one of the 8 models), so the TV doesn't float. Its origin is its bottom centre.
+    s.add("TV-stand", dir + "tv_stand/tv_stand.obj",                                    {-2.72f,  0.00f,  1.85f},  0.0f);
 
     // The layout's lights, lit by src/shaders/model.frag (LT1). The flashlight is the player's (LT4).
     // [LT2] The moonlight lights every surface that faces the window, all over the room.

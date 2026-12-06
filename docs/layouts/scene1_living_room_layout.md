@@ -73,7 +73,7 @@ The test runs on the floor plane from the player's position and yaw, with object
 
 ## Open points
 
-- The TV stand is a plain textured box, as in the mock-up. It isn't on the Assets list: make it with the room shell (SC3, D) or as a box in our code.
+- Done (SC1): the TV stand is a plain textured box, as in the mock-up: `assets/models/tv_stand/tv_stand.obj`, which uses the bookshelf's wood texture. It isn't on the Assets list.
 - The positions are worked out, not tried in our game yet: check the room when SC1 places the models.
 - The models face +z in the theme pitch mock-up renders, which used the same glTF files. Check again in our game.
 
