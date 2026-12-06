@@ -4,6 +4,7 @@
 // [NV1-NV3] [SC4] [CM1-CM3] Moves the player with the keys (src/game/Player.h) and places the first- or
 // third-person camera (src/game/Cameras.h). P (through Views) switches first and third person.
 // [HR1] H toggles horror mode (src/game/Horror.h): [HR4] objects move, [HR2] the camera shakes, [HR3] the lights change.
+// [LT6] L cycles the light looks (src/game/LightEffects.h).
 // [G10] [VW1-VW4] Draws the HUD over the scene (src/ui/Hud.h) with the four view buttons, and switches
 // to the Top, Front and Side cameras (src/game/Views.h).
 // [LT1-LT5] Lights the models with the room's lights and the phone flashlight (src/engine/Lighting.h).
@@ -24,6 +25,7 @@
 #include "game/Scene1.h"
 #include "game/PlayerModel.h"
 #include "game/Horror.h"
+#include "game/LightEffects.h" // [LT6]
 #include "ui/Hud.h"       // [G10]
 #include "game/Views.h"   // [VW1-VW4]
 #include "game/Player.h"  // [NV1]
@@ -127,6 +129,7 @@ int main()
     // stay as they are after a room switch, and the phone flashlight, which belongs to the player.
     bool lightsOn[3] = {true, true, true};
     Light flashlight = makeFlashlight();
+    LightEffects lightEffects; // [LT6] the L key's look, shared by both rooms
 
     while (!glfwWindowShouldClose(window))
     {
@@ -134,6 +137,8 @@ int main()
             glfwSetWindowShouldClose(window, true);
         views.update(window, framebufferWidth, framebufferHeight); // [VW1] T, F, G, P and clicks on the buttons
         handleLightKeys(window, lightsOn);                         // [LT5] 7, 8 and 9
+        lightEffects.handleKey(window, glfwGetTime());             // [LT6] L
+        lightEffects.update(livingRoom, glfwGetTime());            // [LT6] sets the lights' base colours
 
         // [HR1, HR4] H toggles horror mode; it moves the active scene's objects on their own.
         horror.handleKey(window);
@@ -175,6 +180,7 @@ int main()
             // [G10] The HUD, after the 3D scene: the view buttons (VW1).
             hud.begin(framebufferWidth, framebufferHeight);
             views.drawHud(hud, framebufferWidth);
+            lightEffects.drawHud(hud, glfwGetTime()); // [LT6] the look's name, for 2 s after L
             hud.end();
         }
 
