@@ -1,6 +1,7 @@
 // [G1] The window, an OpenGL 3.3 core context and the render loop, with depth testing.
 // [G7] Draws Scene 1's models through src/model/model.h, using G5's Scene (src/engine/Scene.h).
 // [PL1] Draws the player model at the spawn point (src/game/PlayerModel.h).
+// [HR1] H toggles horror mode (src/game/Horror.h).
 #define GLAD_GL_IMPLEMENTATION
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
@@ -16,6 +17,7 @@
 #include "engine/Scene.h"
 #include "game/Scene1.h"
 #include "game/PlayerModel.h"
+#include "game/Horror.h"
 
 static int framebufferWidth = 1280;
 static int framebufferHeight = 720;
@@ -108,10 +110,17 @@ int main()
     const glm::vec3 target = playerPosition + front * 3.0f + glm::vec3(0.0f, 0.9f, 0.0f);
     const glm::mat4 view = glm::lookAt(eye, target, glm::vec3(0.0f, 1.0f, 0.0f));
 
+    // [HR1] Horror mode, off at the start.
+    Horror horror;
+
     while (!glfwWindowShouldClose(window))
     {
         if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
             glfwSetWindowShouldClose(window, true);
+
+        // [HR1, HR4] H toggles horror mode; it moves the active scene's objects on their own.
+        horror.handleKey(window);
+        horror.update(livingRoom, glfwGetTime());
 
         glClearColor(0.02f, 0.02f, 0.03f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
