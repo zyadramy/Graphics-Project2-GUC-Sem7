@@ -7,6 +7,7 @@
 // [G10] [VW1-VW4] Draws the HUD over the scene (src/ui/Hud.h) with the four view buttons, and switches
 // to the Top, Front and Side cameras (src/game/Views.h).
 // [LT1-LT5] Lights the models with the room's lights and the phone flashlight (src/engine/Lighting.h).
+// [SC3] Adds the room shell (floor, walls, ceiling, window) to the room (src/game/RoomShell.h).
 #define GLAD_GL_IMPLEMENTATION
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
@@ -28,6 +29,7 @@
 #include "game/Views.h"   // [VW1-VW4]
 #include "game/Player.h"  // [NV1]
 #include "game/Cameras.h" // [CM1]
+#include "game/RoomShell.h" // [SC3]
 
 static int framebufferWidth = 1280;
 static int framebufferHeight = 720;
@@ -101,6 +103,7 @@ int main()
     double loadStart = glfwGetTime();
     Scene livingRoom;
     loadScene1(livingRoom);
+    addLivingRoomShell(livingRoom); // [SC3] the floor, walls, ceiling and window
     std::cout << livingRoom.name << ": " << livingRoom.objects.size() << " models loaded in "
               << (int)((glfwGetTime() - loadStart) * 1000.0) << " ms" << std::endl;
 
@@ -122,6 +125,7 @@ int main()
     hud.init();
     Views views;
     views.togglePerspective = [&cameras] { cameras.togglePerspective(); }; // [VW5] P and the Perspective button
+    hideShellInViews(views); // [SC3] Top hides the ceiling, Front the front wall, Side the right wall
 
     // [LT1-LT5] The lights' on/off keys 7, 8 and 9 (by Light::Type), kept outside the rooms so they
     // stay as they are after a room switch, and the phone flashlight, which belongs to the player.

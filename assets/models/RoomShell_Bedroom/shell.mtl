@@ -1,0 +1,26 @@
+# [SC3] Written by tools/make_room_shell.py. Kd 1 and d 1: the texture gives the colour, no glass.
+
+newmtl old_wood_floor
+Kd 1.0 1.0 1.0
+d 1.0
+map_Kd textures/old_wood_floor_diff_1k.jpg
+
+newmtl peeling_painted_wall
+Kd 1.0 1.0 1.0
+d 1.0
+map_Kd textures/peeling_painted_wall_diff_1k.jpg
+
+newmtl white_planks_clean
+Kd 1.0 1.0 1.0
+d 1.0
+map_Kd textures/white_planks_clean_diff_1k.jpg
+
+newmtl worn_cracked_plaster
+Kd 1.0 1.0 1.0
+d 1.0
+map_Kd textures/worn_cracked_plaster_diff_1k.jpg
+
+newmtl window_pane
+Kd 0.10 0.14 0.28
+Ke 0.8 0.8 0.8
+d 1.0
