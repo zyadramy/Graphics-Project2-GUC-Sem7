@@ -8,12 +8,15 @@ uniform mat4 model;
 uniform mat4 view;
 uniform mat4 projection;
 
-out vec3 Normal; // in world space, for the lighting
+out vec3 FragPos; // [LT1] in world space: the point being lit
+out vec3 Normal;  // in world space, for the lighting
 out vec2 TexCoords;
 
 void main()
 {
+    vec4 world = model * vec4(aPos, 1.0);
+    FragPos = vec3(world);
     Normal = mat3(transpose(inverse(model))) * aNormal; // the normal matrix
     TexCoords = aTexCoords;
-    gl_Position = projection * view * model * vec4(aPos, 1.0);
+    gl_Position = projection * view * world;
 }

@@ -165,6 +165,7 @@ private:
 
         glm::vec4 color(1.0f);
         bool blend = false;
+        glm::vec3 emissive(0.0f);
         if (mesh->mMaterialIndex < scene->mNumMaterials)
         {
             aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
@@ -193,9 +194,15 @@ private:
                 color = glm::vec4(factor.r, factor.g, factor.b, opacity);
             else
                 color = glm::vec4(1.0f, 1.0f, 1.0f, opacity);
+
+            // [LT1] The glow colour (glTF emissiveFactor, an OBJ's Ke). The shader multiplies it by the
+            // colour texture: the oil lamp's flame uses the same picture for both.
+            aiColor3D glow(0.0f, 0.0f, 0.0f);
+            if (material->Get(AI_MATKEY_COLOR_EMISSIVE, glow) == AI_SUCCESS)
+                emissive = glm::vec3(glow.r, glow.g, glow.b);
         }
 
-        return Mesh(vertices, indices, textures, color, blend);
+        return Mesh(vertices, indices, textures, color, blend, emissive);
     }
 
     std::vector<Texture> loadMaterialTextures(aiMaterial* mat, aiTextureType type, const std::string& typeName)
