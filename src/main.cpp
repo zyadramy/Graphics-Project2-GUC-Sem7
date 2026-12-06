@@ -1,6 +1,8 @@
 // [G1] The window, an OpenGL 3.3 core context and the render loop, with depth testing.
 // [G7] Draws Scene 1's models through src/model/model.h, using G5's Scene (src/engine/Scene.h).
-// [PL1] Draws the player model at the spawn point (src/game/PlayerModel.h).
+// [PL1] Draws the player model (src/game/PlayerModel.h). [PL2] It follows the player and faces the yaw.
+// [NV1-NV3] [SC4] [CM1-CM3] Moves the player with the keys (src/game/Player.h) and places the first- or
+// third-person camera (src/game/Cameras.h). P (through Views) switches first and third person.
 // [HR1] H toggles horror mode (src/game/Horror.h).
 // [G10] [VW1-VW4] Draws the HUD over the scene (src/ui/Hud.h) with the four view buttons, and switches
 // to the Top, Front and Side cameras (src/game/Views.h).
@@ -22,6 +24,8 @@
 #include "game/Horror.h"
 #include "ui/Hud.h"       // [G10]
 #include "game/Views.h"   // [VW1-VW4]
+#include "game/Player.h"  // [NV1]
+#include "game/Cameras.h" // [CM1]
 
 static int framebufferWidth = 1280;
 static int framebufferHeight = 720;
@@ -98,21 +102,15 @@ int main()
     std::cout << livingRoom.name << ": " << livingRoom.objects.size() << " models loaded in "
               << (int)((glfwGetTime() - loadStart) * 1000.0) << " ms" << std::endl;
 
-    // [PL1] The player model, standing at the spawn point and facing the spawn yaw. It stays there until
-    // the player can move and turn (NV1, NV2, PL2).
+    // [PL1] The player model.
     PlayerModel player;
     player.load("assets/models/middle_aged_man_looking_at_a_phone/scene.gltf");
-    const glm::vec3 playerPosition = livingRoom.spawn;
-    const float playerYaw = livingRoom.spawnYaw;
 
-    // A fixed camera behind the player and over his right shoulder, until the cameras exist (CM1).
-    // The spawn point is near a corner, so the camera stays close to fit inside the room.
-    const float yaw = glm::radians(playerYaw);
-    const glm::vec3 front(std::cos(yaw), 0.0f, std::sin(yaw));
-    const glm::vec3 right = glm::normalize(glm::cross(front, glm::vec3(0.0f, 1.0f, 0.0f)));
-    const glm::vec3 eye = playerPosition - front * 0.85f + right * 0.45f + glm::vec3(0.0f, 1.95f, 0.0f);
-    const glm::vec3 target = playerPosition + front * 3.0f + glm::vec3(0.0f, 0.9f, 0.0f);
-    const glm::mat4 view = glm::lookAt(eye, target, glm::vec3(0.0f, 1.0f, 0.0f));
+    // [NV1] The player, starting at the room's spawn point. [CM1-CM3] Their cameras, in third person.
+    Player walker;
+    walker.spawnAt(livingRoom);
+    PlayerCameras cameras;
+    FrameClock frameClock; // [G9]
 
     // [HR1] Horror mode, off at the start.
     Horror horror;
@@ -121,6 +119,7 @@ int main()
     Hud hud;
     hud.init();
     Views views;
+    views.togglePerspective = [&cameras] { cameras.togglePerspective(); }; // [VW5] P and the Perspective button
 
     while (!glfwWindowShouldClose(window))
     {
@@ -131,6 +130,14 @@ int main()
         // [HR1, HR4] H toggles horror mode; it moves the active scene's objects on their own.
         horror.handleKey(window);
         horror.update(livingRoom, glfwGetTime());
+
+        // [G9] [NV1-NV3] [SC4] Move and turn the player by this frame's time, then place the camera.
+        const float dt = frameClock.tick();
+        walker.update(window, dt, livingRoom);
+        const glm::mat4 view = cameras.update(dt, walker, livingRoom);
+        player.visible = cameras.showPlayerModel(walker); // [PL2] hidden only in first person
+        const glm::vec3 playerPosition = walker.position; // this frame's position and yaw, for the model
+        const float playerYaw = walker.yaw;
 
         glClearColor(0.02f, 0.02f, 0.03f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
