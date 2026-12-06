@@ -155,6 +155,7 @@ int main()
         horror.handleKey(window);
         horror.update(livingRoom, glfwGetTime());
         horror.updateLights(livingRoom, flashlight); // [HR3] red lights, flickering lamps, failing flashlight
+        matchGlowsToLights(livingRoom, lightsOn);     // [LT5] the lamp's flame and the window follow their lights
 
         // [G9] [NV1-NV3] [SC4] Move and turn the player by this frame's time, then place the camera.
         const float dt = frameClock.tick();
