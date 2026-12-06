@@ -30,7 +30,7 @@ Keep this repo private.
 | `src/ui/Button.h` | Project 1's on-screen button. The four view buttons use it for their rectangles, labels and clicks (VW1). |
 | `src/ui/Hud.h` | The HUD layer (G10): rectangles and `Font.h` text in pixels from the window's top-left corner, drawn after the 3D scene in one draw call, with its own shader, an orthographic projection and no depth test. For the view buttons, and later the "Press E" hint (IN5) and the objects counter (IN6). |
 | `src/ui/ViewButtons.h` | The four view buttons at the bottom of the window (VW1): Top, Front, Side and Perspective, each with its key; the active one is lit. Sized from the window, so the text stays readable: one row, or two in a narrow window. |
-| `src/audio/`, `src/game/SoundEvents.h` | Project 1's sound system, for the bonus (AU1, AU2). |
+| `src/audio/`, `src/game/SoundEvents.h` | Project 1's sound system, for the bonus (AU1, AU2). `main.cpp` starts it (AU1): the looping background music plays, and without an audio device the game runs silently. The sounds are still Project 1's until AU2. |
 | `external/` | GLAD, GLFW 3.5.1, GLM and miniaudio, copied from Project 1, and Assimp 6.0.6 (G6), trimmed to the folders the build needs. Only its glTF, OBJ and FBX importers are built. |
 | `assets/models/` | The imported models (see `assets/README.md`). |
 | `docs/` | The requirements sheet and the project PDF, the Scene 1 layout (`docs/layouts/`), and the video script (`docs/video-script.md`) with its title cards (`docs/video/cards/`). |
