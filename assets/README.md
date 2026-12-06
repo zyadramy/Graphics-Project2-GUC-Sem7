@@ -9,3 +9,9 @@ Every model is listed on the **Assets** tab of `docs/GUC_Project2_Requirements_S
 - Sketchfab models are usually CC-BY: write the author on the Assets tab so the video can credit them.
 
 The submission zip doesn't need assets (PDF p5), but the team shares them through this folder.
+
+## Credits
+
+- `models/middle_aged_man_looking_at_a_phone/`, the player model (PL1): "Middle aged man looking at a phone" (https://sketchfab.com/3d-models/middle-aged-man-looking-at-a-phone-dc1d65495a4941e38da42d2104bbcf8e) by Karthik PK (https://sketchfab.com/kunjupk2010), licensed under CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Its `license.txt` is in the folder, and the video's thank-you card names him (VD0).
+  - It keeps its 2k texture: one texture covers the whole person, and the third-person camera is close to him.
+- The Poly Haven models are CC0, so they need no credit.
