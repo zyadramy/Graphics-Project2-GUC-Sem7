@@ -45,6 +45,7 @@ inline void loadScene1(Scene& s)
     moon.direction = glm::normalize(glm::vec3(0.83f, -0.51f, -0.18f)); // in through the window on the left wall
     moon.color = glm::vec3(0.5f, 0.6f, 1.0f);
     moon.intensity = 0.55f; // dim: with no shadows it lights the whole room
+    moon.glowObject = "R-04"; // [LT5] the window pane (SC3) glows with it; in Scene 2 it's R-09
     s.lights.push_back(moon);
 
     // [LT3] The oil lamp: a warm pool of light that fades within about 2 m.
@@ -56,6 +57,7 @@ inline void loadScene1(Scene& s)
     lamp.intensity = 2.2f;
     lamp.linear = 0.7f;
     lamp.quadratic = 1.8f;
+    lamp.glowObject = "S1-11"; // [LT5] its flame goes out and flickers with it
     s.lights.push_back(lamp);
 
     // [LT3] The chandelier: the second point light, dimmer, from high up, so it reaches further.

@@ -64,6 +64,23 @@ inline void handleLightKeys(GLFWwindow* window, bool lightsOn[3])
     }
 }
 
+// [LT5] Each light's glowing object (Light::glowObject: the oil lamp's flame, the window pane) follows the
+// light: it goes out with keys 7, 8 and 9, and takes the horror (HR3) and interaction layers' colour and
+// brightness. The L key's looks (LT6) don't change it: they recolour the room's lights, not the flame or the
+// sky outside. Call it once per frame, after LightEffects, Horror and the interactions have set the lights.
+inline void matchGlowsToLights(Scene& scene, const bool lightsOn[3])
+{
+    for (const Light& light : scene.lights)
+    {
+        SceneObject* object = light.glowObject.empty() ? nullptr : scene.find(light.glowObject);
+        if (!object)
+            continue;
+        object->materialGlow = lightsOn[light.type] ? light.interaction.color * light.interaction.intensity *
+                                                          light.horror.color * light.horror.intensity
+                                                    : glm::vec3(0.0f);
+    }
+}
+
 // [LT1] Sends the room's lights, the flashlight and the camera position. lightsOn[] is indexed by
 // Light::Type; each light's colour is Light::finalColor(), so the L key (LT6), horror mode (HR3) and the
 // interactions (OB2) change it through its layers.
@@ -78,6 +95,7 @@ inline void uploadLights(const Shader& shader, const Scene& scene, const Light& 
     shader.setFloat("specularStrength", SpecularStrength);
     shader.setFloat("shininess", Shininess);
     shader.setVec3("emissive", glm::vec3(0.0f)); // the player model is drawn before Scene::draw sets it
+    shader.setVec3("materialGlow", glm::vec3(1.0f));
 
     // Colour 0 for every slot first: a light the room doesn't have adds nothing. (A direction of 0
     // would make the shader's normalize() return NaN, which even colour 0 can't hide.)

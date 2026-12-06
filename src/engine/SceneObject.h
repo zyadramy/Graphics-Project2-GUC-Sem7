@@ -40,6 +40,8 @@ struct SceneObject {
     glm::vec3 scale{1.0f};
     glm::vec3 tint{1.0f};
     glm::vec3 glow{0.0f};     // [LT1] its own glow colour, on its texture colours whatever the lights; 0 = none
+    glm::vec3 materialGlow{1.0f}; // [LT5] multiplies the glow its model file gives it (the window pane, the lamp's
+                                  // flame), so it can follow its light (matchGlowsToLights); 1 = as in the file
     glm::vec3 pivot{0.0f};    // in the model's own coordinates (the Assets sheet's Pivot column)
 
     Layer interaction; // set while E plays the object's animation (IN1-IN4), cleared after it

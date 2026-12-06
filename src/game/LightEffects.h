@@ -73,13 +73,17 @@ public:
         }
     }
 
-    // [LT6] The look's name in the bottom-left corner for 2 s after L, between Hud::begin() and end().
+    // [LT6] The look's name in the top-left corner for 2 s after L, between Hud::begin() and end(). It sits
+    // on a dark box, like the view captions (ViewButtons::caption), so it can be read over a bright room.
     void drawHud(Hud& hud, double now) const
     {
         if (changedAt < 0.0 || now - changedAt > 2.0)
             return;
         static const char* names[LookCount] = {"NORMAL", "MOONLIT", "EMBER", "PULSE", "COLOUR CYCLE"};
-        hud.text(std::string("LIGHTS: ") + names[look] + " - PRESS L FOR THE NEXT", 16.0f, 16.0f, 3.0f, glm::vec4(1.0f, 0.9f, 0.7f, 0.9f));
+        const std::string label = std::string("LIGHTS: ") + names[look] + " - PRESS L FOR THE NEXT";
+        const float dot = 3.0f, x = 16.0f, y = 16.0f; // pixels from the window's top-left corner
+        hud.rect(x - 3 * dot, y - 2 * dot, Hud::textWidth(label, dot) + 6 * dot, 11 * dot, glm::vec4(0.0f, 0.0f, 0.0f, 0.6f));
+        hud.text(label, x, y, dot, glm::vec4(1.0f, 0.9f, 0.7f, 0.9f));
     }
 
 private:

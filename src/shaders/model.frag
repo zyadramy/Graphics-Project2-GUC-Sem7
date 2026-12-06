@@ -42,6 +42,7 @@ struct SpotLight {
 uniform Material material;
 uniform vec3 tint;     // the object's colour with its layers (SceneObject::color())
 uniform vec3 emissive; // [LT1] the object's own glow (SceneObject::emissive()); black = none
+uniform vec3 materialGlow; // [LT5] multiplies material.emissive, so a glow follows its light (SceneObject::materialGlow)
 
 uniform vec3 viewPos; // [LT1] the active camera's position, for the specular highlight
 uniform DirLight dirLight;
@@ -104,7 +105,7 @@ void main()
             * falloff(spotLight.linear, spotLight.quadratic, ds) * cone;
 
     // [LT1] Glowing parts shine whatever the lights: the file's glow and the object's, on its colours.
-    result += (material.emissive + emissive) * albedo;
+    result += (material.emissive * materialGlow + emissive) * albedo;
 
     FragColor = vec4(result, base.a);
 }

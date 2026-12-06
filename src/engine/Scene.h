@@ -34,6 +34,8 @@ struct Light {
     float linear = 0.35f, quadratic = 0.44f;    // [LT3] Point and Spot: falloff = 1 / (1 + linear d + quadratic d^2), d in metres
     float innerCone = 12.5f, outerCone = 17.5f; // [LT4] Spot: full light up to innerCone degrees from the centre, none past outerCone
     LightLayer interaction, horror;
+    std::string glowObject; // [LT5] the id of the object whose own glow shows this light (the lamp's flame, the
+                            // window pane): it goes out and changes colour with the light (matchGlowsToLights)
 
     // Base colour x on/off x the effect layers (LT5).
     glm::vec3 finalColor(bool on) const
@@ -106,6 +108,7 @@ struct Scene {
         glDepthMask(GL_TRUE);
         glDisable(GL_BLEND);
         shader.setVec3("emissive", glm::vec3(0.0f)); // [LT1] so what's drawn next doesn't glow
+        shader.setVec3("materialGlow", glm::vec3(1.0f)); // [LT5] and its model's own glow is as in the file
     }
 
 private:
@@ -114,5 +117,6 @@ private:
         shader.setMat4("model", object.modelMatrix());
         shader.setVec3("tint", object.color());
         shader.setVec3("emissive", object.emissive()); // [LT1]
+        shader.setVec3("materialGlow", object.materialGlow); // [LT5]
     }
 };
