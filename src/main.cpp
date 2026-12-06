@@ -1,5 +1,6 @@
 // [G1] The window, an OpenGL 3.3 core context and the render loop, with depth testing.
 // [G7] Draws Scene 1's models through src/model/model.h, using G5's Scene (src/engine/Scene.h).
+// [PL1] Draws the player model at the spawn point (src/game/PlayerModel.h).
 #define GLAD_GL_IMPLEMENTATION
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
@@ -14,6 +15,7 @@
 #include "model/shader.h"
 #include "engine/Scene.h"
 #include "game/Scene1.h"
+#include "game/PlayerModel.h"
 
 static int framebufferWidth = 1280;
 static int framebufferHeight = 720;
@@ -90,14 +92,21 @@ int main()
     std::cout << livingRoom.name << ": " << livingRoom.objects.size() << " models loaded in "
               << (int)((glfwGetTime() - loadStart) * 1000.0) << " ms" << std::endl;
 
-    // A fixed camera at the spawn point, at eye height, until the player and the cameras exist
-    // (NV1, NV2, CM1).
-    const float eyeHeight = 1.62f;
-    const float yaw = glm::radians(livingRoom.spawnYaw);
-    const float pitch = glm::radians(-12.0f);
-    const glm::vec3 eye = livingRoom.spawn + glm::vec3(0.0f, eyeHeight, 0.0f);
-    const glm::vec3 front(std::cos(yaw) * std::cos(pitch), std::sin(pitch), std::sin(yaw) * std::cos(pitch));
-    const glm::mat4 view = glm::lookAt(eye, eye + front, glm::vec3(0.0f, 1.0f, 0.0f));
+    // [PL1] The player model, standing at the spawn point and facing the spawn yaw. It stays there until
+    // the player can move and turn (NV1, NV2, PL2).
+    PlayerModel player;
+    player.load("assets/models/middle_aged_man_looking_at_a_phone/scene.gltf");
+    const glm::vec3 playerPosition = livingRoom.spawn;
+    const float playerYaw = livingRoom.spawnYaw;
+
+    // A fixed camera behind the player and over his right shoulder, until the cameras exist (CM1).
+    // The spawn point is near a corner, so the camera stays close to fit inside the room.
+    const float yaw = glm::radians(playerYaw);
+    const glm::vec3 front(std::cos(yaw), 0.0f, std::sin(yaw));
+    const glm::vec3 right = glm::normalize(glm::cross(front, glm::vec3(0.0f, 1.0f, 0.0f)));
+    const glm::vec3 eye = playerPosition - front * 0.85f + right * 0.45f + glm::vec3(0.0f, 1.95f, 0.0f);
+    const glm::vec3 target = playerPosition + front * 3.0f + glm::vec3(0.0f, 0.9f, 0.0f);
+    const glm::mat4 view = glm::lookAt(eye, target, glm::vec3(0.0f, 1.0f, 0.0f));
 
     while (!glfwWindowShouldClose(window))
     {
@@ -113,6 +122,7 @@ int main()
             modelShader.use();
             modelShader.setMat4("projection", glm::perspective(glm::radians(45.0f), aspect, 0.05f, 50.0f));
             modelShader.setMat4("view", view);
+            player.draw(modelShader, playerPosition, playerYaw); // before the room, which draws its glass last
             livingRoom.draw(modelShader);
         }
 
