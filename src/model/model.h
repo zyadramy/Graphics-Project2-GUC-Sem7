@@ -23,6 +23,7 @@
 #include <string>
 #include <vector>
 #include <iostream>
+#include <cctype>
 #include <cstring>
 
 unsigned int TextureFromFile(const char* path, const std::string& directory);
@@ -30,6 +31,19 @@ unsigned int TextureFromFile(const char* path, const std::string& directory);
 // [G7] Glass whose file has no transparency (alphaMode BLEND, but an opaque colour and a JPG
 // texture: the grandfather clock and the oil lamp) gets this opacity.
 constexpr float DefaultGlassOpacity = 0.35f;
+// [SC5] Poly Haven's glass (a material named "..._glass") has a black colour picture, because Blender makes
+// it see-through with transmission, which our shader doesn't have. At DefaultGlassOpacity its front and back
+// faces together drew the oil lamp's chimney as a black tube, so glass named so gets this lighter opacity
+// (the oil lamp, both clocks); the light still adds its highlights. The lamp's flame keeps the default.
+constexpr float ClearGlassOpacity = 0.12f;
+
+inline bool isNamedGlass(const aiMaterial* material)
+{
+    std::string name = material->GetName().C_Str();
+    for (char& c : name)
+        c = (char)std::tolower((unsigned char)c);
+    return name.find("glass") != std::string::npos;
+}
 
 // [G5] A box around the model, in its own coordinates (metres), found from its vertices at load time.
 struct Box {
@@ -187,7 +201,7 @@ private:
             material->Get("$mat.gltf.alphaMode", 0, 0, alphaMode);
             blend = std::strcmp(alphaMode.C_Str(), "BLEND") == 0 || opacity < 1.0f;
             if (blend && opacity >= 1.0f)
-                opacity = DefaultGlassOpacity;
+                opacity = isNamedGlass(material) ? ClearGlassOpacity : DefaultGlassOpacity;
             // With a colour texture, the texture gives the colour (an OBJ's Kd is often 0.8 and would
             // darken it). Without one, the material's own colour is used (the chandelier's lamps).
             if (diffuseMaps.empty())
