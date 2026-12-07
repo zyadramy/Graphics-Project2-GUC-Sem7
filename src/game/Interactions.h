@@ -209,10 +209,11 @@ inline std::vector<Interactable> interactables()
     add("S2-03", "JACK-IN-THE-BOX", 1.5f,   30.0f, { 0.00f, 0.35f,  0.85f}, { 0.00f, 0.10f, 0.00f},   4.0f,  animateSpringUp);
     add("S2-04", "DESK LAMP",       2.0f,   30.0f, { 0.35f, 0.25f,  1.20f}, { 0.00f, 0.05f, 0.00f},   4.0f,  animateDeskLamp);
     // [OB2] The Poly Haven stand-ins, if the Sketchfab toy isn't in (ART2, AS2): the alarm clock on the desk spins
-    // instead of the music box, and the rubber duck grows instead of the jack-in-the-box.
+    // instead of the music box, and the rubber duck grows instead of the jack-in-the-box. [AS2] The duck's camera
+    // stands at its front right: straight in front of it, it was inside the school chair.
     add("S2-10", "ALARM CLOCK",     1.5f,   30.0f, { 0.75f, 0.35f,  0.15f}, { 0.00f, 0.00f, 0.00f},   4.0f,  animateSpin);
     list.back().standInFor = "S2-01";
-    add("S2-11", "RUBBER DUCK",     1.5f,   30.0f, { 0.00f, 0.35f,  0.80f}, { 0.00f, 0.08f, 0.00f},   4.0f,  animateSpringUp);
+    add("S2-11", "RUBBER DUCK",     1.5f,   30.0f, { 0.55f, 0.35f,  0.55f}, { 0.00f, 0.08f, 0.00f},   4.0f,  animateSpringUp);
     list.back().standInFor = "S2-03";
     return list;
 }
