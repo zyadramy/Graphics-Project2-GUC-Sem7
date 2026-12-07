@@ -34,7 +34,7 @@ inline void addLivingRoomShell(Scene& s)
 }
 
 // [SC3] Scene 2, the child's bedroom (5 x 4 m, 2.8 m high, window on the left wall; ART2). Called from
-// loadScene2 once the bedroom exists (SC2).
+// loadScene2 (Scene2.h, SC2).
 inline void addBedroomShell(Scene& s)
 {
     addRoomShell(s, "RoomShell_Bedroom", "R-06", "R-07", "R-08", "R-09");

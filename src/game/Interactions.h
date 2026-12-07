@@ -13,6 +13,8 @@
 // [OB1] Scene 1's four animations, each a different transformation, written only to the object's
 // interaction layer: the TV changes colour, the rocking chair rotates, the picture frame slides aside
 // (translation) and the mantel clock grows (scaling). [OB3] Their distances, angles and close-ups.
+// [OB2] Scene 2's four, from its layout (ART2): the music box spins, the football rolls, the jack-in-the-box
+// springs up and the desk lamp changes colour, with the alarm clock and the rubber duck as stand-ins.
 
 #include <algorithm>
 #include <cmath>
@@ -51,6 +53,8 @@ struct Interactable {
                               // follow an object that moves away (the football, OB4); false: it holds still
     float seconds = 4.0f;     // [IN4] how long the animation plays
     Animation animate;        // [OB1]
+    std::string standInFor;   // [OB2] a stand-in (ART2): it's interactive only while the scene has no object with
+                              // this id (the alarm clock for the music box), and the counter doesn't count it twice
 };
 
 // 0 before a, 1 after b, easing in and out between them.
@@ -109,10 +113,72 @@ inline void animateMantelClock(SceneObject& clock, Scene&, float t, float second
     clock.interaction.scale = glm::vec3(1.0f + grow);
 }
 
+// [OB2] Scene 2's light, by its name in Scene2.h, or nullptr.
+inline Light* lightNamed(Scene& scene, const std::string& name)
+{
+    for (Light& light : scene.lights)
+        if (light.name == name)
+            return &light;
+    return nullptr;
+}
+
+// [OB2] S2-01 music box (or its stand-in, the alarm clock S2-10), rotation: it starts slowly, spins two full
+// turns about its own vertical axis through its base centre (the pivot) and slows to a stop facing the way it
+// started, so the end matches the reset.
+inline void animateSpin(SceneObject& object, Scene&, float t, float seconds)
+{
+    object.interaction.rotation = glm::vec3(0.0f, 720.0f * easeBetween(0.0f, seconds, t), 0.0f);
+}
+
+// [OB2] S2-02 football, translation: it rolls 1 m toward +x along the floor and back, turning about the axis
+// across its path (z) as a ball of 0.11 m radius would. The camera turns to follow it (Interactable::follow, OB4).
+inline void animateFootball(SceneObject& ball, Scene&, float t, float seconds)
+{
+    const float radius = 0.11f;
+    const float x = easeBetween(0.0f, 1.6f, t) - easeBetween(seconds - 1.8f, seconds - 0.2f, t); // metres
+    ball.interaction.offset = glm::vec3(x, 0.0f, 0.0f);
+    ball.interaction.rotation = glm::vec3(0.0f, 0.0f, -glm::degrees(x / radius)); // rolling toward +x turns it about -z
+}
+
+// [OB2] S2-03 jack-in-the-box (or its stand-in, the rubber duck S2-11), scaling: it springs up to 1.6 times its
+// height, overshooting and wobbling like a spring, holds, then shrinks back. It grows from its base centre (the
+// pivot), so it stays on the floor.
+inline void animateSpringUp(SceneObject& object, Scene&, float t, float seconds)
+{
+    const float u = t - 0.3f;
+    float grow = u > 0.0f ? 0.6f * (1.0f - std::exp(-6.0f * u) * std::cos(12.0f * u)) : 0.0f;
+    grow *= 1.0f - easeBetween(seconds - 0.8f, seconds, t);
+    object.interaction.scale = glm::vec3(1.0f + 0.4f * grow, 1.0f + grow, 1.0f + 0.4f * grow);
+}
+
+// [OB2] S2-04 desk lamp, colour change: the lamp and its light (the room's point light) stutter, then shift from
+// warm white through sickly green to deep red, and fade back to normal. The light changes only through its
+// interaction layer, so a lamp switched off with 8 stays dark and only the lamp's tint plays (LT5).
+inline void animateDeskLamp(SceneObject& lamp, Scene& scene, float t, float seconds)
+{
+    static const char flicker[] = "1010011011101101"; // 0.05 s steps for the first 0.8 s: dim (0) or on (1)
+    const float on = t < 0.8f ? (flicker[std::min((int)(t / 0.05f), 15)] == '1' ? 1.0f : 0.15f) : 1.0f;
+    const float settle = easeBetween(seconds - 0.7f, seconds, t); // 0 while it plays, 1 back to normal
+
+    const glm::vec3 green(0.5f, 1.0f, 0.45f), red(1.0f, 0.15f, 0.1f);
+    glm::vec3 colour = glm::mix(glm::vec3(1.0f), green, easeBetween(0.9f, 1.7f, t));
+    colour = glm::mix(colour, red, easeBetween(2.1f, 2.9f, t));
+    colour = glm::mix(colour, glm::vec3(1.0f), settle);
+    const float brightness = glm::mix(1.3f * on, 1.0f, settle);
+
+    lamp.interaction.tint = colour;
+    lamp.interaction.glow = colour * (0.5f * on * (1.0f - settle)); // [LT1] the whole lamp glows (one mesh or not)
+    if (Light* light = lightNamed(scene, "Desk lamp"))
+    {
+        light->interaction.color = colour;
+        light->interaction.intensity = brightness;
+    }
+}
+
 // [IN1] [OB3] Every interactive object, in both rooms. E only looks for the ones in the active scene, and
-// the counter (IN6) counts them all. Scene 2's go in the same list, with their S2- ids (D, OB2, OB4).
-// The eye and look points are from the object's bounding-box centre at rest, in world metres; the
-// suggested distances and angles are in docs/layouts/scene1_living_room_layout.md.
+// the counter (IN6) counts them all, 4 per room. The eye and look points are from the object's bounding-box
+// centre at rest, in world metres; the suggested distances and angles are in each room's layout in
+// docs/layouts/. Scene 2's close-ups follow ART2's "Stand around" column, to tune in OB4 once its models are in.
 inline std::vector<Interactable> interactables()
 {
     std::vector<Interactable> list;
@@ -134,6 +200,20 @@ inline std::vector<Interactable> interactables()
     add("S1-02", "ROCKING CHAIR",   2.0f,   35.0f, {-0.65f, 0.45f,  1.75f}, { 0.00f, 0.00f, 0.00f},   4.0f,  animateRockingChair);
     add("S1-03", "PICTURE FRAME",   3.0f,   25.0f, { 0.33f, -0.05f, 1.15f}, { 0.33f, 0.00f, 0.00f},   4.5f,  animatePictureFrame);
     add("S1-04", "MANTEL CLOCK",    1.0f,   30.0f, { 0.00f, 0.25f,  0.60f}, { 0.00f, 0.07f, 0.00f},   4.0f,  animateMantelClock);
+    // [OB2] Scene 2 (ART2): the camera stands in front of the drawer for the music box, about 1.2 m from the
+    // football's path (and turns with it), in front of the jack-in-the-box, and between the bed and the drawer
+    // for the lamp.
+    add("S2-01", "MUSIC BOX",       1.5f,   30.0f, {-0.70f, 0.25f,  0.10f}, { 0.00f, 0.00f, 0.00f},   4.0f,  animateSpin);
+    add("S2-02", "FOOTBALL",        2.0f,   35.0f, { 0.50f, 0.60f, -0.90f}, { 0.00f, 0.00f, 0.00f},   4.5f,  animateFootball);
+    list.back().follow = true;
+    add("S2-03", "JACK-IN-THE-BOX", 1.5f,   30.0f, { 0.00f, 0.35f,  0.85f}, { 0.00f, 0.10f, 0.00f},   4.0f,  animateSpringUp);
+    add("S2-04", "DESK LAMP",       2.0f,   30.0f, { 0.35f, 0.25f,  1.20f}, { 0.00f, 0.05f, 0.00f},   4.0f,  animateDeskLamp);
+    // [OB2] The Poly Haven stand-ins, if the Sketchfab toy isn't in (ART2, AS2): the alarm clock on the desk spins
+    // instead of the music box, and the rubber duck grows instead of the jack-in-the-box.
+    add("S2-10", "ALARM CLOCK",     1.5f,   30.0f, { 0.75f, 0.35f,  0.15f}, { 0.00f, 0.00f, 0.00f},   4.0f,  animateSpin);
+    list.back().standInFor = "S2-01";
+    add("S2-11", "RUBBER DUCK",     1.5f,   30.0f, { 0.00f, 0.35f,  0.80f}, { 0.00f, 0.08f, 0.00f},   4.0f,  animateSpringUp);
+    list.back().standInFor = "S2-03";
     return list;
 }
 
@@ -239,13 +319,14 @@ public:
         }
     }
 
-    // Ends a running interaction at once: the object resets and the player's camera is back. Call it
-    // before switching scenes (NV4, T11).
-    void stop(Scene& scene, Player& player, Horror& horror)
+    // Ends a running interaction at once: the object resets, the player's camera is back and so is the view
+    // E was pressed in (Top, Front or Side stay as they were, T7). Call it before switching scenes (NV4, T11).
+    void stop(Scene& scene, Player& player, Horror& horror, Views& views)
     {
         if (phase == Phase::Idle)
             return;
         resetObject(scene, horror);
+        views.mode = returnView;
         end(player);
     }
 
@@ -273,6 +354,8 @@ public:
             const SceneObject* object = scene.find(list[i].id);
             if (!object || !object->visible)
                 continue;
+            if (!list[i].standInFor.empty() && scene.find(list[i].standInFor)) // [OB2] the real one is in
+                continue;
             const glm::vec3 centre = object->centre();
             const glm::vec2 toObject = glm::vec2(centre.x, centre.z) - feet;
             const float distance = glm::length(toObject);
@@ -291,9 +374,13 @@ public:
         return best;
     }
 
-    // [IN6] How many different objects have been inspected, of all of them in both rooms.
+    // [IN6] How many different objects have been inspected, of all of them in both rooms. A stand-in counts
+    // in place of the object it stands in for, which isn't in its scene then (OB2), so it isn't counted twice.
     int inspectedCount() const { return (int)inspected.size(); }
-    int total() const { return (int)list.size(); }
+    int total() const
+    {
+        return (int)std::count_if(list.begin(), list.end(), [](const Interactable& item) { return item.standInFor.empty(); });
+    }
 
     // [IN5] [IN6] The hint and the counter. Call it between Hud::begin() and Hud::end().
     void drawHud(Hud& hud, int width, int height) const

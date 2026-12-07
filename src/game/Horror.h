@@ -27,13 +27,18 @@ struct HorrorMotion {
     glm::vec3 period{1.0f}; // seconds for one full back-and-forth, per axis
     bool flicker = false;   // the colour flickers (the TV's static)
     std::string light;      // [HR3] the name of a light hanging from this object, which moves with it
+    float bob = 0.0f;       // metres: it hops this high off its place and back down (the jack-in-the-box),
+    float bobPeriod = 1.0f; //   once every bobPeriod seconds
+    bool facePlayer = false; // it slowly turns about its own y axis to face the player (the creepy doll)
+    std::string standInFor; // [ART2] it moves only while the scene has no object with this id (the alarm clock
+                            // stands in for the music box)
 };
 
-// [HR4] Scene 1's motions, from the layout's Horror mode column (docs/layouts/scene1_living_room_layout.md).
-// Scene 2's go in the same list, with their S2- ids (D).
+// [HR4] Each room's motions, from its layout's Horror mode column (docs/layouts/). An id the active scene
+// doesn't have is skipped, so one list serves both rooms.
 inline std::vector<HorrorMotion> horrorMotions()
 {
-    std::vector<HorrorMotion> m(4);
+    std::vector<HorrorMotion> m(9);
     m[0].id = "S1-01"; m[0].flicker = true;                             // TV: shows static by itself
     m[1].id = "S1-02"; m[1].swing = {9.0f, 0.0f, 0.0f};                 // rocking chair: rocks about its runners' curve,
                        m[1].period = {2.6f, 1.0f, 1.0f};                //   so the runners stay on the floor
@@ -42,6 +47,15 @@ inline std::vector<HorrorMotion> horrorMotions()
     m[3].id = "S1-10"; m[3].swing = {3.0f, 0.0f, 4.0f};                 // chandelier: sways from its ceiling mount,
                        m[3].period = {4.1f, 1.0f, 3.3f};                //   two periods so it drifts in a loop
                        m[3].light = "Chandelier";                       //   and its light sways with it (HR3)
+    // Scene 2 (docs/layouts/scene2_bedroom_layout.md, ART2). The desk lamp's flicker is its light's (HR3).
+    m[4].id = "S2-01"; m[4].swing = {0.0f, 60.0f, 0.0f};                // music box: turns slowly to and fro about its
+                       m[4].period = {1.0f, 9.0f, 1.0f};                //   base (a full spin couldn't ease back to rest)
+    m[5].id = "S2-10"; m[5].swing = m[4].swing; m[5].period = m[4].period; // the alarm clock does it instead,
+                       m[5].standInFor = "S2-01";                       //   if the music box isn't in
+    m[6].id = "S2-03"; m[6].bob = 0.05f; m[6].bobPeriod = 0.8f;         // jack-in-the-box: bobs up and down
+    m[7].id = "S2-12"; m[7].swing = {10.0f, 0.0f, 0.0f};                // rocking horse: rocks on its runners
+                       m[7].period = {2.2f, 1.0f, 1.0f};
+    m[8].id = "S2-13"; m[8].facePlayer = true;                          // creepy doll: slowly turns to face the player
     return m;
 }
 
@@ -72,10 +86,11 @@ public:
     // How strongly the horror motions play right now, 0 to 1 (eases in when turned on, out when turned off).
     float strength() const { return level; }
 
-    // Call once per frame with the active scene and glfwGetTime(). It eases in over 1.5 s when turned
-    // on and out over 0.5 s when turned off; once it's back to 0, every motion's horror layer is cleared,
-    // so the scene is exactly as it was. A scene switched away from is set right the next time it's passed in.
-    void update(Scene& scene, double now)
+    // Call once per frame with the active scene, glfwGetTime() and where the player stands (for the doll).
+    // It eases in over 1.5 s when turned on and out over 0.5 s when turned off; once it's back to 0, every
+    // motion's horror layer is cleared, so the scene is exactly as it was. Before a scene switch, call
+    // leave() with the room being left (NV4).
+    void update(Scene& scene, double now, glm::vec3 player = glm::vec3(0.0f))
     {
         float dt = lastTime < 0.0 ? 0.0f : (float)std::min(now - lastTime, 0.1); // a long stall doesn't jump
         lastTime = now;
@@ -90,7 +105,7 @@ public:
         for (const HorrorMotion& motion : motions)
         {
             SceneObject* object = scene.find(motion.id);
-            if (!object)
+            if (!object || (!motion.standInFor.empty() && scene.find(motion.standInFor)))
                 continue;
             // Per object, so a paused one eases out on its own. A new entry starts at 1 (moving).
             float& weight = weights.try_emplace(motion.id, 1.0f).first->second;
@@ -101,13 +116,42 @@ public:
             if (amount <= 0.0f)
             {
                 object->horror.clear();
+                turns.erase(motion.id); // the doll starts from rest next time
                 continue;
             }
             object->horror.rotation = amount * glm::vec3(wave(motion.swing.x, motion.period.x),
                                                          wave(motion.swing.y, motion.period.y),
                                                          wave(motion.swing.z, motion.period.z));
             object->horror.tint = motion.flicker ? glm::mix(glm::vec3(1.0f), staticTint(), amount) : glm::vec3(1.0f);
+            // A hop off its place and back down, never below it (so nothing sinks into the floor).
+            const float hop = 0.5f - 0.5f * std::cos(2.0f * 3.14159265f * time / motion.bobPeriod);
+            object->horror.offset = glm::vec3(0.0f, amount * motion.bob * hop, 0.0f);
+            if (motion.facePlayer)
+            {
+                // The turn about its own y axis that would face the player (it faces +z at ry 0, so its
+                // facing is (sin ry, cos ry)), approached at FaceSpeed degrees per second, the short way round.
+                const glm::vec3 toPlayer = player - object->position;
+                const float wanted = std::remainder(glm::degrees(std::atan2(toPlayer.x, toPlayer.z)) - object->rotation.y, 360.0f);
+                float& turn = turns[motion.id];
+                turn += glm::clamp(std::remainder(wanted - turn, 360.0f), -FaceSpeed * dt, FaceSpeed * dt);
+                object->horror.rotation.y += amount * turn;
+            }
         }
+    }
+
+    // [NV4] Before a switch to the other room, with the room being left: clears every object's and light's
+    // horror layer there, so it stays exactly as loaded while it isn't shown, and its motions start afresh
+    // when it's opened again. Horror mode itself stays on or off in the new room (T7).
+    void leave(Scene& scene)
+    {
+        for (SceneObject& object : scene.objects)
+        {
+            object.horror.clear();
+            weights.erase(object.id);
+            turns.erase(object.id);
+        }
+        for (Light& light : scene.lights)
+            light.horror.clear();
     }
 
     // [HR2] The camera shake, for every camera (first and third person, Top, Front and Side): a small
@@ -175,9 +219,11 @@ private:
     static constexpr float FadeIn = 1.5f;    // seconds
     static constexpr float FadeOut = 0.5f;   // seconds
     static constexpr float PauseFade = 0.3f; // seconds (T10)
+    static constexpr float FaceSpeed = 20.0f; // degrees per second: how fast the doll turns to the player
 
     std::vector<HorrorMotion> motions = horrorMotions();
     std::map<std::string, float> weights; // per object: 1 = moving, eases to 0 while paused
+    std::map<std::string, float> turns;   // per facePlayer object: its turn toward the player so far, in degrees
     std::set<std::string> pausedIds;
     bool hDown = false;
     double lastTime = -1.0;

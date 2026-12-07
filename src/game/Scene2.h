@@ -1,0 +1,93 @@
+#pragma once
+// [SC2] Scene 2, the child's bedroom, from its layout (docs/layouts/scene2_bedroom_layout.md, ART2): the room
+// box, the walkable area, the spawn point, the room shell (SC3), the lights and the 14 models.
+// The models are D's (AS2). Until a model's folder is in assets/models/, its line is skipped quietly (one
+// console line says how many are in), so the room already opens with its shell and its lights.
+// Each position is where the model's origin goes, assuming the origin is at the model's bottom centre (the
+// football's at its centre): ART2 says to measure them once the files are in, and correct them here and there.
+// ry is the turn about y in degrees (0 faces +z); the pivots are in the model's own coordinates.
+// The 4 interactive objects are in Interactions.h (OB2) and the horror motions in Horror.h (HR4).
+
+#include <filesystem>
+#include <iostream>
+#include <string>
+
+#include "../engine/Scene.h"
+#include "RoomShell.h"
+
+inline void loadScene2(Scene& s)
+{
+    s.name = "Bedroom";
+    s.roomMin = glm::vec3(-2.5f, 0.0f, -2.0f); // 5 m wide, 4 m deep, 2.8 m high
+    s.roomMax = glm::vec3(2.5f, 2.8f, 2.0f);
+    s.walkMin = glm::vec2(-2.2f, -1.7f);       // (x, z)
+    s.walkMax = glm::vec2(2.2f, 1.7f);
+    s.spawn = glm::vec3(0.90f, 0.0f, 1.60f);   // near the front wall, facing the bed
+    s.spawnYaw = -132.0f;
+
+    // Adds a model only if its folder is there, so the room opens before D's models are in (AS2). A folder
+    // that's there with a differently named file still gets Scene::add's warning, so a wrong name shows.
+    const std::string dir = "assets/models/";
+    int listed = 0, found = 0;
+    auto place = [&](const char* id, const std::string& folder, const std::string& file, glm::vec3 position,
+                     float ry, glm::vec3 pivot = glm::vec3(0.0f)) {
+        ++listed;
+        if (!std::filesystem::is_directory(dir + folder))
+            return;
+        ++found;
+        s.add(id, dir + folder + "/" + file, position, ry, pivot);
+    };
+
+    //    ID       folder in assets/models/     file in it                        position (x, y, z)         ry      pivot
+    place("S2-01", "music_box",                 "scene.gltf",                     { 1.98f, 1.09f, -1.40f}, -90.0f); // on the drawer; spins about its base centre
+    place("S2-02", "football",                  "football_1k.gltf",               { 0.20f, 0.11f,  1.00f},   0.0f); // origin at the ball's centre, 0.11 m up
+    place("S2-03", "jack_in_the_box",           "scene.gltf",                     { 0.90f, 0.00f, -0.30f},   0.0f); // grows from its base centre
+    place("S2-04", "desk_lamp_arm_01",          "desk_lamp_arm_01_1k.gltf",       {-0.55f, 0.70f, -1.80f},   0.0f); // on the nightstand; the point light
+    place("S2-05", "old_bed_frame",             "old_bed_frame_1k.gltf",          {-1.40f, 0.00f, -0.98f},   0.0f); // headboard against the back wall
+    place("S2-06", "ClassicNightstand_01",      "ClassicNightstand_01_1k.gltf",   {-0.55f, 0.00f, -1.77f},   0.0f);
+    place("S2-07", "vintage_wooden_drawer_01",  "vintage_wooden_drawer_01_1k.gltf", { 1.98f, 0.00f, -1.00f}, -90.0f); // against the right wall
+    place("S2-08", "SchoolDesk_01",             "SchoolDesk_01_1k.gltf",          {-2.20f, 0.00f,  1.00f},  90.0f); // under the window
+    place("S2-09", "SchoolChair_01",            "SchoolChair_01_1k.gltf",         {-1.58f, 0.00f,  1.00f}, -90.0f); // facing the desk
+    place("S2-10", "alarm_clock_01",            "alarm_clock_01_1k.gltf",         {-2.25f, 0.75f,  1.20f},  90.0f); // on the desk (its top height is a guess)
+    place("S2-11", "rubber_duck_toy",           "rubber_duck_toy_1k.gltf",        {-1.40f, 0.00f,  0.35f},   0.0f); // at the foot of the bed
+    place("S2-12", "rocking_horse",             "scene.gltf",                     { 1.85f, 0.00f,  1.45f}, -135.0f); // pivot: under the runners, to measure
+    place("S2-13", "creepy_doll",               "scene.gltf",                     {-1.40f, 0.50f, -1.55f},   0.0f); // on the pillow (the mattress top is a guess)
+    place("S2-14", "teddy_bear",                "scene.gltf",                     { 1.98f, 1.09f, -0.55f}, -90.0f); // on the drawer
+    if (found < listed)
+        std::cout << s.name << ": " << found << " of its " << listed
+                  << " models are in assets/models/ so far (AS2); the others are skipped" << std::endl;
+
+    // [NV5] The large furniture the player can't walk through: the bed, the nightstand, the drawer, the desk,
+    // the chair and the rocking horse. Not the toys, the lamp or the clock. One that isn't in yet is skipped.
+    for (const char* id : {"S2-05", "S2-06", "S2-07", "S2-08", "S2-09", "S2-12"})
+        if (SceneObject* object = s.find(id))
+            object->solid = true;
+    s.findFloorBoxes();
+
+    addBedroomShell(s); // [SC3] the floor, walls, ceiling and window, R-06 to R-09
+
+    // The layout's lights, lit by src/shaders/model.frag (LT1). The flashlight is the player's (LT4), and
+    // the second point light is free.
+    // [LT2] The moonlight, in through the window on the left wall, as in the living room.
+    Light moon;
+    moon.type = Light::Directional;
+    moon.name = "Moonlight";
+    moon.direction = glm::normalize(glm::vec3(0.83f, -0.51f, -0.18f));
+    moon.color = glm::vec3(0.5f, 0.6f, 1.0f);
+    moon.intensity = 0.55f; // dim: with no shadows it lights the whole room
+    moon.glowObject = "R-09"; // [LT5] the window pane (SC3) glows with it
+    s.lights.push_back(moon);
+
+    // [LT3] The desk lamp on the nightstand (S2-04): a warm light that starts on and reaches across the room.
+    // Its interaction (OB2) changes it by this name.
+    Light lamp;
+    lamp.type = Light::Point;
+    lamp.name = "Desk lamp";
+    lamp.position = glm::vec3(-0.45f, 1.35f, -1.70f); // the bulb: measure it once the lamp is in (AS2)
+    lamp.color = glm::vec3(1.0f, 0.85f, 0.6f);
+    lamp.intensity = 1.3f;   // softer than the oil lamp up close (the wall is 30 cm behind it),
+    lamp.linear = 0.22f;     //   but it fades more slowly, so it still reaches the front of the room
+    lamp.quadratic = 0.20f;
+    lamp.glowObject = "S2-04"; // [LT5] its bulb, if the file gives it a glow, goes out and flickers with it
+    s.lights.push_back(lamp);
+}
