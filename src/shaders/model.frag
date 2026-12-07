@@ -11,6 +11,7 @@ struct Material {
     sampler2D texture_diffuse1; // set by Mesh::Draw
     vec4 color;                 // set by Mesh::Draw
     vec3 emissive;              // [LT1] the glow its model file gives it (the oil lamp's flame), set by Mesh::Draw
+    float alphaCutoff;          // [AS2] pixels with less alpha are dropped (0.5 for a cut-out, else 0), set by Mesh::Draw
 };
 
 // [LT2] The moonlight: the same direction everywhere, no falloff.
@@ -97,6 +98,8 @@ float falloff(float linear, float quadratic, float d)
 void main()
 {
     vec4 base = texture(material.texture_diffuse1, TexCoords) * material.color;
+    if (base.a < material.alphaCutoff) // [AS2] a cut-out's transparent pixels (the doll's)
+        discard;
     vec3 albedo = base.rgb * tint;
     vec3 N = normalize(Normal);
     vec3 V = normalize(viewPos - FragPos);

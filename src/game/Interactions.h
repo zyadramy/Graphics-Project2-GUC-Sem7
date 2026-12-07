@@ -201,10 +201,11 @@ inline std::vector<Interactable> interactables()
     add("S1-02", "ROCKING CHAIR",   2.0f,   35.0f, {-0.65f, 0.45f,  1.75f}, { 0.00f, 0.00f, 0.00f},   4.0f,  animateRockingChair);
     add("S1-03", "PICTURE FRAME",   3.0f,   25.0f, { 0.33f, -0.05f, 1.15f}, { 0.33f, 0.00f, 0.00f},   4.5f,  animatePictureFrame);
     add("S1-04", "MANTEL CLOCK",    1.0f,   30.0f, { 0.00f, 0.25f,  0.60f}, { 0.00f, 0.07f, 0.00f},   4.0f,  animateMantelClock);
-    // [OB2] Scene 2 (ART2): the camera stands in front of the drawer for the music box, about 0.9 m from the
+    // [OB2] Scene 2 (ART2): the camera stands in front of the drawer, 0.5 m from the music box (AS2: it's 28 cm
+    // long, so it fills the close-up), about 0.9 m from the
     // football's path (and turns with it), in front of the jack-in-the-box, and between the bed and the drawer
     // for the lamp.
-    add("S2-01", "MUSIC BOX",       1.5f,   30.0f, {-0.70f, 0.25f,  0.10f}, { 0.00f, 0.00f, 0.00f},   4.0f,  animateSpin);
+    add("S2-01", "MUSIC BOX",       1.5f,   30.0f, {-0.48f, 0.18f,  0.05f}, { 0.00f, 0.00f, 0.00f},   4.0f,  animateSpin);
     add("S2-02", "FOOTBALL",        2.0f,   35.0f, { 0.45f, 0.45f, -0.60f}, { 0.00f, 0.00f, 0.00f},   4.5f,  animateFootball);
     list.back().follow = true;
     add("S2-03", "JACK-IN-THE-BOX", 1.5f,   30.0f, { 0.00f, 0.35f,  0.85f}, { 0.00f, 0.10f, 0.00f},   4.0f,  animateSpringUp);

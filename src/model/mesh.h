@@ -64,11 +64,15 @@ public:
     // [LT1] The material's glow colour from the file (glTF emissiveFactor): the oil lamp's flame.
     // Black for everything else.
     glm::vec3 emissive;
+    // [AS2] A cut-out: drawn with the opaque meshes, but the shader drops its pixels whose alpha is under 0.5
+    // (the creepy doll, whose see-through material has its alpha in its colour picture).
+    bool cutout;
 
     Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, std::vector<Texture> textures,
-         glm::vec4 color = glm::vec4(1.0f), bool blend = false, glm::vec3 emissive = glm::vec3(0.0f))
+         glm::vec4 color = glm::vec4(1.0f), bool blend = false, glm::vec3 emissive = glm::vec3(0.0f),
+         bool cutout = false)
         : vertices(std::move(vertices)), indices(std::move(indices)), textures(std::move(textures)),
-          color(color), blend(blend), emissive(emissive)
+          color(color), blend(blend), emissive(emissive), cutout(cutout)
     {
         setupMesh();
     }
@@ -106,6 +110,7 @@ public:
         }
         shader.setVec4("material.color", color);
         shader.setVec3("material.emissive", emissive); // [LT1]
+        shader.setFloat("material.alphaCutoff", cutout ? 0.5f : 0.0f); // [AS2]
         glActiveTexture(GL_TEXTURE0); // reset to a sane default for whatever draws next
 
         glBindVertexArray(VAO);

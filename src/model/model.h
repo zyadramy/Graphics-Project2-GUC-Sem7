@@ -37,6 +37,13 @@ constexpr float DefaultGlassOpacity = 0.35f;
 // (the oil lamp, both clocks); the light still adds its highlights. The lamp's flame keeps the default.
 constexpr float ClearGlassOpacity = 0.12f;
 
+// [AS2] Does this picture file have an alpha channel? (stbi_info only reads its header.)
+inline bool hasAlphaChannel(const std::string& file)
+{
+    int width, height, channels;
+    return stbi_info(file.c_str(), &width, &height, &channels) && (channels == 2 || channels == 4);
+}
+
 inline bool isNamedGlass(const aiMaterial* material)
 {
     std::string name = material->GetName().C_Str();
@@ -179,6 +186,7 @@ private:
 
         glm::vec4 color(1.0f);
         bool blend = false;
+        bool cutout = false;
         glm::vec3 emissive(0.0f);
         if (mesh->mMaterialIndex < scene->mNumMaterials)
         {
@@ -200,7 +208,14 @@ private:
             aiString alphaMode;
             material->Get("$mat.gltf.alphaMode", 0, 0, alphaMode);
             blend = std::strcmp(alphaMode.C_Str(), "BLEND") == 0 || opacity < 1.0f;
-            if (blend && opacity >= 1.0f)
+            // [AS2] A see-through material whose colour picture has its own alpha (the creepy doll's PNG) is no
+            // glass: it's drawn with the opaque meshes as a cut-out, so its faces still hide each other.
+            if (blend && opacity >= 1.0f && !diffuseMaps.empty() && hasAlphaChannel(directory + '/' + diffuseMaps[0].path))
+            {
+                blend = false;
+                cutout = true;
+            }
+            else if (blend && opacity >= 1.0f)
                 opacity = isNamedGlass(material) ? ClearGlassOpacity : DefaultGlassOpacity;
             // With a colour texture, the texture gives the colour (an OBJ's Kd is often 0.8 and would
             // darken it). Without one, the material's own colour is used (the chandelier's lamps).
@@ -216,7 +231,7 @@ private:
                 emissive = glm::vec3(glow.r, glow.g, glow.b);
         }
 
-        return Mesh(vertices, indices, textures, color, blend, emissive);
+        return Mesh(vertices, indices, textures, color, blend, emissive, cutout);
     }
 
     std::vector<Texture> loadMaterialTextures(aiMaterial* mat, aiTextureType type, const std::string& typeName)

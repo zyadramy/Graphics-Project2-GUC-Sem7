@@ -55,7 +55,8 @@ inline std::vector<HorrorMotion> horrorMotions()
     m[5].id = "S2-10"; m[5].swing = m[4].swing; m[5].period = m[4].period; // the alarm clock does it instead,
                        m[5].standInFor = "S2-01";                       //   if the music box isn't in
     m[6].id = "S2-03"; m[6].bob = 0.05f; m[6].bobPeriod = 0.8f;         // jack-in-the-box: bobs up and down
-    m[7].id = "S2-12"; m[7].swing = {10.0f, 0.0f, 0.0f};                // rocking horse: rocks on its runners
+    m[7].id = "S2-12"; m[7].swing = {0.0f, 0.0f, 10.0f};                // rocking horse: rocks on its runners, about its own
+                                                                        //   z (it faces +x in its file; its pivot, Scene2.h)
                        m[7].period = {2.2f, 1.0f, 1.0f};
     m[8].id = "S2-13"; m[8].facePlayer = true;                          // creepy doll: slowly turns to face the player
     // The Poly Haven stand-ins, while those Sketchfab toys aren't in (AS2): the rubber duck turns to watch the

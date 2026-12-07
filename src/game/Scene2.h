@@ -30,18 +30,21 @@ inline void loadScene2(Scene& s)
     const std::string dir = "assets/models/";
     int listed = 0, found = 0;
     auto place = [&](const char* id, const std::string& folder, const std::string& file, glm::vec3 position,
-                     float ry, glm::vec3 pivot = glm::vec3(0.0f)) {
+                     float ry, glm::vec3 pivot = glm::vec3(0.0f), float scale = 1.0f) {
         ++listed;
         if (!std::filesystem::is_directory(dir + folder))
             return;
         ++found;
-        s.add(id, dir + folder + "/" + file, position, ry, pivot);
+        s.add(id, dir + folder + "/" + file, position, ry, pivot).scale = glm::vec3(scale);
     };
 
     //    ID       folder in assets/models/     file in it                        position (x, y, z)         ry      pivot
-    place("S2-01", "music_box",                 "scene.gltf",                     { 1.98f, 1.08f, -1.40f}, -90.0f); // on the drawer (its top is 1.08 m up); spins about its base centre
+    // [AS2] The 5 Sketchfab toys (CC BY 4.0, credited in assets/README.md) come in their own units and turned
+    // their own way, so each has a scale (the last number), and its position is where its file's origin goes so
+    // that the toy stands at the layout's spot (measured on Dec 7).
+    place("S2-01", "music_box",                 "scene.gltf",                     { 1.665f, 1.080f, -1.264f}, -50.9f, {0.116f, 0.0f, -0.4126f}, 0.8f); // on the drawer, long side to the room: the file has it turned 39 degrees and 0.43 m from its origin; 0.28 m long; spins about its centre
     place("S2-02", "football",                  "football_1k.gltf",               { 0.05f, 0.00f,  1.00f},   0.0f, {0.15f, 0.111f, 0.0f}); // [AS2] the ball's centre is its pivot, 0.15 m along x and 0.11 m up from the file's origin: it lands at (0.20, 0.11, 1.00)
-    place("S2-03", "jack_in_the_box",           "scene.gltf",                     { 0.90f, 0.00f, -0.30f},   0.0f); // grows from its base centre
+    place("S2-03", "jack_in_the_box",           "scene.gltf",                     { 0.595f, 0.000f, -0.300f}, -90.0f, {0.0f, 0.0f, -0.0339f}, 9.0f); // 0.35 m tall (3.9 cm in the file); it faces +x there, so -90 turns it to the front; grows from its base centre
     place("S2-04", "desk_lamp_arm_01",          "desk_lamp_arm_01_1k.gltf",       {-0.25f, 0.70f, -1.77f},  90.0f); // [AS2] the origin is its clamp: clamped to the nightstand's right edge, its head over the nightstand toward the bed; the point light
     place("S2-05", "old_bed_frame",             "old_bed_frame_1k.gltf",          {-1.40f, 0.00f, -0.98f},   0.0f); // headboard against the back wall
     place("S2-06", "ClassicNightstand_01",      "ClassicNightstand_01_1k.gltf",   {-0.55f, 0.00f, -1.77f},   0.0f);
@@ -50,9 +53,9 @@ inline void loadScene2(Scene& s)
     place("S2-09", "SchoolChair_01",            "SchoolChair_01_1k.gltf",         {-1.58f, 0.00f,  1.00f}, -90.0f, {0.0f, 0.0f, -0.327f}); // facing the desk; pivot: under its rear legs, which it tips back on in horror mode (HR4)
     place("S2-10", "alarm_clock_01",            "alarm_clock_01_1k.gltf",         {-2.25f, 0.883f, 1.20f},  90.0f); // on the desk top, 0.88 m up
     place("S2-11", "rubber_duck_toy",           "rubber_duck_toy_1k.gltf",        {-1.40f, 0.00f,  0.35f},   0.0f); // at the foot of the bed
-    place("S2-12", "rocking_horse",             "scene.gltf",                     { 1.85f, 0.00f,  1.45f}, -135.0f); // pivot: under the runners, to measure
-    place("S2-13", "creepy_doll",               "scene.gltf",                     {-1.40f, 0.50f, -1.55f},   0.0f); // on the pillow (the mattress top is a guess)
-    place("S2-14", "teddy_bear",                "scene.gltf",                     { 1.98f, 1.08f, -0.55f}, -90.0f); // on the drawer
+    place("S2-12", "rocking_horse",             "scene.gltf",                     { 1.911f, 0.169f,  1.289f}, 135.0f, {37.0f, 1003.0f, -195.8f}, 0.0008f); // the file is in mm: 0.97 m long here; it faces +x there, so 135 faces it to the back-left; pivot: the centre of its runners' arc (radius 1.22 m in the file), so it rocks on them
+    place("S2-13", "creepy_doll",               "scene.gltf",                     {-1.400f, 0.504f, -1.467f},   0.0f, {0.0f, 0.0f, -1.0035f}, 0.0824f); // 0.50 m tall, standing on the bed's springs at its head end; turns about its feet
+    place("S2-14", "teddy_bear",                "scene.gltf",                     { 1.967f, 1.083f, -0.548f}, -90.0f, {0.0f, 0.0f, 0.0f}, 0.0174f); // lying on its back on the drawer, 0.35 m long, its head toward the back wall
     if (found < listed)
         std::cout << s.name << ": " << found << " of its " << listed
                   << " models are in assets/models/ so far (AS2); the others are skipped" << std::endl;
