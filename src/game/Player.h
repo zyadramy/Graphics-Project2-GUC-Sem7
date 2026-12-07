@@ -3,7 +3,9 @@
 // W/S walk forward and back, A/D step left and right, the arrow keys turn and look up or down.
 // Walking stays on the floor and inside the room's walkable area. Every speed is per second (G9), so
 // the player moves and turns at the same speed at any frame rate.
+// [NV5] The player can't walk through the large furniture: they slide along it instead.
 
+#include <algorithm>
 #include <cmath>
 
 // GLAD before GLFW, and only if main.cpp hasn't included it yet (as in src/model/camera.h).
@@ -76,6 +78,7 @@ struct Player {
     float walkSpeed = 1.6f;  // [NV3] metres per second
     float turnSpeed = 90.0f; // [NV3] degrees per second, for the yaw and the pitch
     float maxPitch = 89.0f;  // [NV2] never straight up or down, so the view never flips over
+    float radius = 0.25f;    // [NV5] metres from the feet to the edge of the body, kept out of the furniture
     bool locked = false;     // set while the camera moves to an object (IN3): the keys do nothing
 
     // Puts the player at a room's spawn point, looking straight ahead (also for scene switching, NV4).
@@ -119,12 +122,40 @@ struct Player {
             if (in.right) move += right();
             if (in.left) move -= right();
             if (glm::dot(move, move) > 1e-6f)
-                position += glm::normalize(move) * walkSpeed * dt; // [NV3] walkSpeed metres per second
+            {
+                const glm::vec3 step = glm::normalize(move) * walkSpeed * dt; // [NV3] walkSpeed metres per second
+                // [NV5] Along x, then along z, each one stopped by the furniture on its own: walking at a
+                // piece of furniture at an angle still moves the player along its side (they slide along
+                // it) instead of stopping them dead.
+                walkAlong(0, step.x, scene);
+                walkAlong(1, step.z, scene);
+            }
         }
 
         // [SC4] The player can't pass the walkable area's left, right, front or back edge: clamp the
         // position to it every frame. Each room has its own area (Scene::walkMin and walkMax, as x, z).
         position.x = glm::clamp(position.x, scene.walkMin.x, scene.walkMax.x);
         position.z = glm::clamp(position.z, scene.walkMin.y, scene.walkMax.y);
+    }
+
+    // [NV5] Walks `distance` metres along the floor's x axis (axis 0) or z axis (axis 1), stopping at the
+    // side of the first floor box in the way, grown by the player's radius. A box the player is already
+    // inside doesn't stop them, so they can always walk out of it.
+    void walkAlong(int axis, float distance, const Scene& scene)
+    {
+        const int across = 1 - axis;
+        const glm::vec2 feet(position.x, position.z);
+        float to = feet[axis] + distance;
+        for (const FloorBox& box : scene.floorBoxes)
+        {
+            const glm::vec2 low = box.min - radius, high = box.max + radius;
+            if (feet[across] <= low[across] || feet[across] >= high[across])
+                continue; // the walk passes beside this box
+            if (distance > 0.0f && feet[axis] <= low[axis])
+                to = std::min(to, low[axis]);
+            else if (distance < 0.0f && feet[axis] >= high[axis])
+                to = std::max(to, high[axis]);
+        }
+        (axis == 0 ? position.x : position.z) = to;
     }
 };
