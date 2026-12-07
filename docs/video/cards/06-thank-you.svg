@@ -9,12 +9,19 @@
 <rect width="1920" height="1080" fill="#050506"/>
 <image href="bg-bedroom.jpg" xlink:href="bg-bedroom.jpg" x="0" y="0" width="1920" height="1080" preserveAspectRatio="xMidYMid slice" filter="url(#soft)"/>
 <rect width="1920" height="1080" fill="#040507" opacity="0.66"/>
-<rect x="0" y="300" width="1920" height="658" fill="url(#band)"/>
+<rect x="0" y="90" width="1920" height="923" fill="url(#band)"/>
 <rect width="1920" height="1080" fill="url(#vignette)"/>
-<text filter="url(#glow)" x="960" y="500" text-anchor="middle" style="font-family:Georgia,'Times New Roman',serif;font-size:150px;fill:#8E1B1B;opacity:0.9">Thank you</text><text x="960" y="500" text-anchor="middle" style="font-family:Georgia,'Times New Roman',serif;font-size:150px;fill:#EFE7DA">Thank you</text>
-<text x="960" y="585" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:40px;fill:#A9C1D9">Nobody Home  ·  DMET 502 Computer Graphics, Winter 2026</text>
-<text x="960" y="765" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:30px;fill:#EFE7DA;letter-spacing:6px;font-weight:600">CREDITS</text>
-<text x="960" y="820" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:28px;fill:#B9B2A8">Player: &quot;Middle aged man looking at a phone&quot; by Karthik PK, CC BY 4.0 (Sketchfab)</text>
-<text x="960" y="864" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:28px;fill:#B9B2A8">Furniture and room models: Poly Haven, CC0</text>
+<text filter="url(#glow)" x="960" y="300" text-anchor="middle" style="font-family:Georgia,'Times New Roman',serif;font-size:150px;fill:#8E1B1B;opacity:0.9">Thank you</text><text x="960" y="300" text-anchor="middle" style="font-family:Georgia,'Times New Roman',serif;font-size:150px;fill:#EFE7DA">Thank you</text>
+<text x="960" y="385" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:40px;fill:#A9C1D9">Nobody Home  ·  DMET 502 Computer Graphics, Winter 2026</text>
+<text x="960" y="490" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:30px;fill:#EFE7DA;letter-spacing:6px;font-weight:600">CREDITS</text>
+<text x="960" y="545" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:28px;fill:#B9B2A8">The player: &quot;Middle aged man looking at a phone&quot; by Karthik PK</text>
+<text x="960" y="587" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:28px;fill:#B9B2A8">&quot;Music Box&quot; by HenryP-F</text>
+<text x="960" y="629" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:28px;fill:#B9B2A8">&quot;Jack-In-The-Box&quot; by 376136 (TesniE)</text>
+<text x="960" y="671" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:28px;fill:#B9B2A8">&quot;Rocking Horse&quot; by mervemacit</text>
+<text x="960" y="713" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:28px;fill:#B9B2A8">&quot;Creepy Doll&quot; by ew.benji</text>
+<text x="960" y="755" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:28px;fill:#B9B2A8">&quot;Teddy Bear&quot; by Schmoldt5000</text>
+<text x="960" y="797" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:28px;fill:#B9B2A8">These six from Sketchfab, under CC BY 4.0 (creativecommons.org/licenses/by/4.0)</text>
+<text x="960" y="839" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:28px;fill:#B9B2A8">Furniture, props and room textures: Poly Haven (polyhaven.com), CC0</text>
+<text x="960" y="881" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:28px;fill:#B9B2A8">Built with OpenGL 3.3, GLFW, GLAD, GLM, Assimp, stb_image and miniaudio</text>
 
 </svg>

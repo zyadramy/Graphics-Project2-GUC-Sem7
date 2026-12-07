@@ -26,7 +26,7 @@ powershell -ExecutionPolicy Bypass -File tools\make_video_cards.ps1 -TeamName "O
 ```
 
 - `-GameName "..."` changes the title on cards 3 and 6. "Nobody Home" is a working title: the team can pick another.
-- `-Credits "line 1","line 2",...` replaces the credit lines. Add each Sketchfab toy's author once D picks them (AS2).
+- `-Credits "line 1","line 2",...` replaces the credit lines. The default lines name every CC BY model's title and author (the player and the 5 bedroom toys, as in `assets/README.md`), then Poly Haven and the libraries: a new CC BY model needs its own line.
 - The backgrounds are renders of the theme mock-ups (real Poly Haven models, not our game yet).
   Once the rooms are built, take a screenshot of each and run the script with
   `-LivingRoomImage shot1.png -BedroomImage shot2.png`.
@@ -61,7 +61,8 @@ Bonus (cut the line if the sounds aren't done): add "Every step, door and chime 
 | Voiceover | C (VD2) | Any microphone in a quiet room, recorded separately from the gameplay, reading from the table above |
 | Edit | C (VD3) | Any editor that takes PNG and audio, e.g. Clipchamp (built into Windows 11) or DaVinci Resolve. Each card 5 s with a short fade |
 
-- [ ] Real team name and student names on card 4; credits complete on card 6
+- [ ] Real team name and student names on card 4
+- [x] Credits complete on card 6: the 6 CC BY authors, Poly Haven and the libraries
 - [ ] Recording shows every row above, in both rooms, mostly in third person
 - [ ] Each E is shown once out of range (nothing happens) and then in range
 - [ ] Final length between 2 and 5 minutes

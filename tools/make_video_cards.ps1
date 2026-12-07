@@ -22,8 +22,15 @@ param(
   [string]$TeamName = 'Team name',
   [string[]]$Students = @('Student name 1', 'Student name 2', 'Student name 3', 'Student name 4'),
   [string[]]$Credits = @(
-    'Player: "Middle aged man looking at a phone" by Karthik PK, CC BY 4.0 (Sketchfab)',
-    'Furniture and room models: Poly Haven, CC0'),
+    'The player: "Middle aged man looking at a phone" by Karthik PK',
+    '"Music Box" by HenryP-F',
+    '"Jack-In-The-Box" by 376136 (TesniE)',
+    '"Rocking Horse" by mervemacit',
+    '"Creepy Doll" by ew.benji',
+    '"Teddy Bear" by Schmoldt5000',
+    'These six from Sketchfab, under CC BY 4.0 (creativecommons.org/licenses/by/4.0)',
+    'Furniture, props and room textures: Poly Haven (polyhaven.com), CC0',
+    'Built with OpenGL 3.3, GLFW, GLAD, GLM, Assimp, stb_image and miniaudio'),
   [string]$LivingRoomImage,
   [string]$BedroomImage,
   [string]$Logo,
@@ -142,12 +149,17 @@ $rows
 "@
 
 # ---------- 06 thank you, with the credits ----------
+# The title, the subtitle and the credits are one block, centred on the card, so any number of credit
+# lines fits (CC BY models need their authors named: assets/README.md).
+$step = 42; $size = 28
+if ($Credits.Count -gt 10) { $step = 34; $size = 24 }
+$titleY = [int](540 - (365 + ($Credits.Count - 1) * $step) / 2 + 110)   # the title's baseline
 $lines = New-Object System.Text.StringBuilder
-for ($i = 0; $i -lt $Credits.Count; $i++) { [void]$lines.AppendLine((T 960 (820 + $i * 44) 28 $grey $Credits[$i])) }
-Card '06-thank-you' 'Thank you' 'bg-bedroom.jpg' 0.66 6 300 (870 + $Credits.Count * 44) @"
-$(Title 960 500 150 'Thank you')
-$(T 960 585 40 $moon "$GameName  $dot  DMET 502 Computer Graphics, Winter 2026")
-$(T 960 765 30 $bone 'CREDITS' ';letter-spacing:6px;font-weight:600')
+for ($i = 0; $i -lt $Credits.Count; $i++) { [void]$lines.AppendLine((T 960 ($titleY + 245 + $i * $step) $size $grey $Credits[$i])) }
+Card '06-thank-you' 'Thank you' 'bg-bedroom.jpg' 0.66 6 ($titleY - 210) ($titleY + 335 + $Credits.Count * $step) @"
+$(Title 960 $titleY 150 'Thank you')
+$(T 960 ($titleY + 85) 40 $moon "$GameName  $dot  DMET 502 Computer Graphics, Winter 2026")
+$(T 960 ($titleY + 190) 30 $bone 'CREDITS' ';letter-spacing:6px;font-weight:600')
 $lines
 "@
 }
