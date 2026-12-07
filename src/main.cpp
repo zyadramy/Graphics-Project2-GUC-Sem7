@@ -4,7 +4,8 @@
 // [AU1] Starts the audio (src/audio/Audio.h): the looping background music.
 // [NV1-NV3] [SC4] [CM1-CM3] Moves the player with the keys (src/game/Player.h) and places the first- or
 // third-person camera (src/game/Cameras.h). P (through Views) switches first and third person.
-// [HR1] H toggles horror mode (src/game/Horror.h): [HR4] objects move, [HR2] the camera shakes, [HR3] the lights change.
+// [HR1] H toggles horror mode (src/game/Horror.h): [HR4] objects move, [HR2] the camera shakes, [HR3] the lights change,
+// [HR5] fog and a vignette close in.
 // [LT6] L cycles the light looks (src/game/LightEffects.h).
 // [G10] [VW1-VW4] Draws the HUD over the scene (src/ui/Hud.h) with the four view buttons, and switches
 // to the Top, Front and Side cameras (src/game/Views.h).
@@ -186,6 +187,7 @@ int main()
             modelShader.use();
             modelShader.setMat4("projection", glm::perspective(glm::radians(45.0f), aspect, 0.05f, 50.0f));
             modelShader.setMat4("view", horror.shake() * view); // [HR2] the shake is the identity when horror mode is off
+            uploadAtmosphere(modelShader, horror.strength(), !views.ortho(), framebufferWidth, framebufferHeight); // [HR5] fog (not in Top, Front, Side) and vignette
             if (views.ortho()) // [VW2-VW4] Top, Front and Side: the view's own camera, framing the whole room
             {
                 modelShader.setMat4("projection", views.projection(livingRoom, framebufferWidth, framebufferHeight));

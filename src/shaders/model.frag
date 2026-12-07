@@ -6,6 +6,7 @@
 // diffuse and a specular part. src/engine/Lighting.h sends the lights once per frame. A light that is
 // switched off, or that the room doesn't have, has colour 0 and adds nothing.
 // At most 1 directional, 2 point and 1 spot light.
+// [HR5] In horror mode, fog closes in with distance and the window's edges darken (a vignette).
 struct Material {
     sampler2D texture_diffuse1; // set by Mesh::Draw
     vec4 color;                 // set by Mesh::Draw
@@ -51,6 +52,24 @@ uniform SpotLight spotLight;
 uniform float ambientStrength;  // [LT1] how much of each light reaches the sides that face away from it
 uniform float specularStrength; // [LT1] one value for every model: Poly Haven has no specular maps
 uniform float shininess;        // [LT1] bigger = a smaller, sharper highlight
+
+// [HR5] Horror mode's fog and vignette, sent by uploadAtmosphere() (src/engine/Lighting.h). Both are 0
+// while horror mode is off, and ease in and out with it (Horror::strength()).
+uniform float horrorFog;      // 0 to 1, and always 0 in Top, Front and Side
+uniform float horrorVignette; // 0 to 1, in every view
+uniform vec2 screenSize;      // the window in pixels, for the vignette
+
+// [HR5] The fog: a dark red-black that starts FOG_START metres from the camera and thickens as
+// 1 - exp(-(FOG_DENSITY x metres past FOG_START)^2), up to FOG_MAX, so the far wall and what's on it
+// stay visible.
+const vec3 FOG_COLOR = vec3(0.10, 0.015, 0.015);
+const float FOG_START = 1.0;    // metres: nothing nearer is fogged
+const float FOG_DENSITY = 0.22; // per metre
+const float FOG_MAX = 0.45;
+// [HR5] The vignette: the picture darkens from VIGNETTE_START of the way out to a corner, by up to
+// VIGNETTE_MAX in the corners.
+const float VIGNETTE_START = 0.5;
+const float VIGNETTE_MAX = 0.5;
 
 in vec3 FragPos;
 in vec3 Normal;
@@ -106,6 +125,21 @@ void main()
 
     // [LT1] Glowing parts shine whatever the lights: the file's glow and the object's, on its colours.
     result += (material.emissive * materialGlow + emissive) * albedo;
+
+    // [HR5] Horror mode: fog by the real distance from the camera, then the vignette. Each is skipped
+    // at 0, so with horror mode off the picture is exactly as it was without them.
+    if (horrorFog > 0.0)
+    {
+        float d = max(distance(viewPos, FragPos) - FOG_START, 0.0);
+        float fog = FOG_MAX * (1.0 - exp(-(FOG_DENSITY * d) * (FOG_DENSITY * d)));
+        result = mix(result, FOG_COLOR, fog * horrorFog);
+    }
+    if (horrorVignette > 0.0)
+    {
+        // r: 0 at the window's centre, 1 in its corners (an oval with the window's shape).
+        float r = length(gl_FragCoord.xy / screenSize - 0.5) * 1.41421356;
+        result *= 1.0 - VIGNETTE_MAX * horrorVignette * smoothstep(VIGNETTE_START, 1.0, r);
+    }
 
     FragColor = vec4(result, base.a);
 }

@@ -3,6 +3,7 @@
 // Call uploadLights() once per frame, before drawing. The shader takes at most 1 directional, 2 point and
 // 1 spot light: a room's extra lights are skipped with a warning, and missing ones send colour 0.
 // [LT5] Keys 7, 8 and 9 turn the directional, point and spot lights on and off, in both rooms.
+// [HR5] uploadAtmosphere() sends horror mode's fog and vignette, once per frame too.
 
 #include <cmath>
 #include <iostream>
@@ -136,4 +137,16 @@ inline void uploadLights(const Shader& shader, const Scene& scene, const Light& 
     shader.setFloat("spotLight.quadratic", flashlight.quadratic);
     shader.setFloat("spotLight.innerCos", std::cos(glm::radians(flashlight.innerCone)));
     shader.setFloat("spotLight.outerCos", std::cos(glm::radians(flashlight.outerCone)));
+}
+
+// [HR5] Horror mode's fog and vignette (model.frag), scaled by Horror::strength(): at 0 both are off and
+// the picture is exactly as without them. Pass fog = false in Top, Front and Side: their cameras stand
+// outside the room, so fog by distance from them would cover the whole layout. The vignette darkens the
+// window's edges in every view; the HUD has its own shader and never gets it. Call it once per frame.
+inline void uploadAtmosphere(const Shader& shader, float horrorStrength, bool fog, int width, int height)
+{
+    shader.use();
+    shader.setFloat("horrorFog", fog ? horrorStrength : 0.0f);
+    shader.setFloat("horrorVignette", horrorStrength);
+    shader.setVec2("screenSize", glm::vec2((float)width, (float)height));
 }
