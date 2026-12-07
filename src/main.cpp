@@ -1,7 +1,8 @@
 // [G1] The window, an OpenGL 3.3 core context and the render loop, with depth testing.
 // [G7] Draws Scene 1's models through src/model/model.h, using G5's Scene (src/engine/Scene.h).
 // [PL1] Draws the player model (src/game/PlayerModel.h). [PL2] It follows the player and faces the yaw.
-// [AU1] Starts the audio (src/audio/Audio.h): the looping background music.
+// [AU1] [AU2] The audio (src/audio/Audio.h): the background music, the horror layer and the sound
+// effects, picked each frame by src/game/GameSounds.h.
 // [NV1-NV3] [SC4] [CM1-CM3] Moves the player with the keys (src/game/Player.h) and places the first- or
 // third-person camera (src/game/Cameras.h). P (through Views) switches first and third person.
 // [HR1] H toggles horror mode (src/game/Horror.h): [HR4] objects move, [HR2] the camera shakes, [HR3] the lights change,
@@ -28,6 +29,7 @@
 
 #include "model/shader.h"
 #include "audio/Audio.h" // [AU1]
+#include "game/GameSounds.h" // [AU2]
 #include "engine/Scene.h"
 #include "engine/Lighting.h" // [LT1]
 #include "game/Scene1.h"
@@ -142,6 +144,7 @@ int main()
     Audio audio;
     if (!audio.start())
         std::cout << "No audio device found: playing without sound" << std::endl;
+    GameSounds sounds; // [AU2] the sounds of what changes each frame
 
     // [G10] [VW1-VW4] The HUD layer, and the four views with their buttons.
     Hud hud;
@@ -182,6 +185,12 @@ int main()
         const float dt = frameClock.tick();
         walker.update(window, dt, scene);
         cameras.update(dt, walker, scene);
+        // [AU2] The sounds of what just happened (steps, bumps, views, rooms, horror, lights, E), and the
+        // horror layer under the music, which swells with horror mode.
+        for (Sfx s : sounds.update(PlayerInput::read(window), dt, glfwGetTime(), walker, scene, views, cameras, horror,
+                                   interactions, lightsOn, int(lightEffects.look)))
+            audio.play(s);
+        audio.setHorror(horror.strength());
         const CameraPose camera = interactions.camera(cameras.current); // [IN3] [IN4] the close-up while E runs
         const glm::mat4 view = camera.view();
         // [PL2] Hidden only in first person, and while an interaction's camera would pass through it.
