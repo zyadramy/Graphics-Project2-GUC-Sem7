@@ -13,6 +13,8 @@
 // [SC3] Adds the room shell (floor, walls, ceiling, window) to the room (src/game/RoomShell.h).
 // [IN1-IN6] [OB1] E inspects the object in reach (src/game/Interactions.h): the camera moves in, the object
 // animates and resets, and the camera moves back. The HUD shows the "Press E" hint and the counter.
+// [NV4] Keys 1 and 2 switch between Scene 1 and Scene 2 (src/game/SceneSwitch.h); [SC2] Scene 2 is the
+// bedroom (src/game/Scene2.h).
 #define GLAD_GL_IMPLEMENTATION
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
@@ -38,6 +40,8 @@
 #include "game/Cameras.h" // [CM1]
 #include "game/RoomShell.h" // [SC3]
 #include "game/Interactions.h" // [IN1-IN6]
+#include "game/Scene2.h"      // [SC2]
+#include "game/SceneSwitch.h" // [NV4]
 
 static int framebufferWidth = 1280;
 static int framebufferHeight = 720;
@@ -107,13 +111,16 @@ int main()
 
     Shader modelShader("src/shaders/model.vert", "src/shaders/model.frag");
 
-    // Scene 2 (the bedroom) gets a loadScene2 once its models are in (AS2, SC2).
+    // [NV4] Both rooms load at startup (G5), so 1 and 2 switch at once. They stay two fixed objects for the
+    // whole run: LightEffects keeps each room's light values by its address.
     double loadStart = glfwGetTime();
-    Scene livingRoom;
+    Scene livingRoom, bedroom;
     loadScene1(livingRoom);
     addLivingRoomShell(livingRoom); // [SC3] the floor, walls, ceiling and window
-    std::cout << livingRoom.name << ": " << livingRoom.objects.size() << " models loaded in "
-              << (int)((glfwGetTime() - loadStart) * 1000.0) << " ms" << std::endl;
+    loadScene2(bedroom);            // [SC2] with its shell; D's models are skipped until they're in (AS2)
+    std::cout << livingRoom.name << ": " << livingRoom.objects.size() << " models, " << bedroom.name << ": "
+              << bedroom.objects.size() << " models, loaded in " << (int)((glfwGetTime() - loadStart) * 1000.0)
+              << " ms" << std::endl;
 
     // [PL1] The player model.
     PlayerModel player;
@@ -148,6 +155,7 @@ int main()
     bool lightsOn[3] = {true, true, true};
     Light flashlight = makeFlashlight();
     LightEffects lightEffects; // [LT6] the L key's look, shared by both rooms
+    SceneSwitch rooms(livingRoom, bedroom); // [NV4] 1 and 2; the game starts in the living room
 
     while (!glfwWindowShouldClose(window))
     {
@@ -156,21 +164,24 @@ int main()
         views.update(window, framebufferWidth, framebufferHeight); // [VW1] T, F, G, P and clicks on the buttons
         handleLightKeys(window, lightsOn);                         // [LT5] 7, 8 and 9
         lightEffects.handleKey(window, glfwGetTime());             // [LT6] L
-        lightEffects.update(livingRoom, glfwGetTime());            // [LT6] sets the lights' base colours
+        // [NV4] 1 and 2 switch rooms; everything below uses the room shown now.
+        rooms.handleKeys(window, glfwGetTime(), walker, cameras, horror, interactions, views);
+        Scene& scene = rooms.active();
+        lightEffects.update(scene, glfwGetTime());                 // [LT6] sets the lights' base colours
 
         // [HR1, HR4] H toggles horror mode; it moves the active scene's objects on their own.
         horror.handleKey(window);
-        horror.update(livingRoom, glfwGetTime());
-        horror.updateLights(livingRoom, flashlight); // [HR3] red lights, flickering lamps, failing flashlight
+        horror.update(scene, glfwGetTime(), walker.position); // [HR4] the bedroom's doll turns to the player
+        horror.updateLights(scene, flashlight); // [HR3] red lights, flickering lamps, failing flashlight
         // [IN1-IN4] E inspects the object in reach: it locks the keys, pauses the object's horror motion (T10),
         // moves the camera in, plays the animation, resets the object and moves the camera back.
-        interactions.update(window, glfwGetTime(), livingRoom, walker, cameras, views, horror);
-        matchGlowsToLights(livingRoom, lightsOn);     // [LT5] the lamp's flame and the window follow their lights
+        interactions.update(window, glfwGetTime(), scene, walker, cameras, views, horror);
+        matchGlowsToLights(scene, lightsOn); // [LT5] the lamp's flame and the window follow their lights
 
         // [G9] [NV1-NV3] [SC4] Move and turn the player by this frame's time, then place the camera.
         const float dt = frameClock.tick();
-        walker.update(window, dt, livingRoom);
-        cameras.update(dt, walker, livingRoom);
+        walker.update(window, dt, scene);
+        cameras.update(dt, walker, scene);
         const CameraPose camera = interactions.camera(cameras.current); // [IN3] [IN4] the close-up while E runs
         const glm::mat4 view = camera.view();
         // [PL2] Hidden only in first person, and while an interaction's camera would pass through it.
@@ -190,23 +201,24 @@ int main()
             uploadAtmosphere(modelShader, horror.strength(), !views.ortho(), framebufferWidth, framebufferHeight); // [HR5] fog (not in Top, Front, Side) and vignette
             if (views.ortho()) // [VW2-VW4] Top, Front and Side: the view's own camera, framing the whole room
             {
-                modelShader.setMat4("projection", views.projection(livingRoom, framebufferWidth, framebufferHeight));
-                modelShader.setMat4("view", horror.shake() * views.view(livingRoom)); // [HR2]
+                modelShader.setMat4("projection", views.projection(scene, framebufferWidth, framebufferHeight));
+                modelShader.setMat4("view", horror.shake() * views.view(scene)); // [HR2]
             }
             // [LT4] The flashlight: from the phone, where the player looks (yaw and pitch), never the camera.
             aimFlashlight(flashlight, player.phonePosition(walker.position, walker.yaw), walker.lookDirection());
             // [LT1] The lights, and the camera position for the highlights (in Top, Front and Side, the view's own).
-            uploadLights(modelShader, livingRoom, flashlight, lightsOn,
-                         views.ortho() ? cameraPosition(views.view(livingRoom)) : camera.position);
-            views.beginDraw(livingRoom, player); // [VW2-VW4] hides the view's walls; keeps the player shown
+            uploadLights(modelShader, scene, flashlight, lightsOn,
+                         views.ortho() ? cameraPosition(views.view(scene)) : camera.position);
+            views.beginDraw(scene, player); // [VW2-VW4] hides the view's walls; keeps the player shown
             player.draw(modelShader, playerPosition, playerYaw); // before the room, which draws its glass last
-            livingRoom.draw(modelShader);
+            scene.draw(modelShader);
             views.endDraw();
 
             // [G10] The HUD, after the 3D scene: the view buttons (VW1).
             hud.begin(framebufferWidth, framebufferHeight);
             views.drawHud(hud, framebufferWidth);
             lightEffects.drawHud(hud, glfwGetTime()); // [LT6] the look's name, for 2 s after L
+            rooms.drawHud(hud, glfwGetTime());        // [NV4] the room's name, for 2 s after 1 or 2
             interactions.drawHud(hud, framebufferWidth, framebufferHeight); // [IN5] the hint, [IN6] the counter
             hud.end();
         }
