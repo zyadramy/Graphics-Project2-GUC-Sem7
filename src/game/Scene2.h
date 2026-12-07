@@ -47,7 +47,7 @@ inline void loadScene2(Scene& s)
     place("S2-06", "ClassicNightstand_01",      "ClassicNightstand_01_1k.gltf",   {-0.55f, 0.00f, -1.77f},   0.0f);
     place("S2-07", "vintage_wooden_drawer_01",  "vintage_wooden_drawer_01_1k.gltf", { 2.05f, 0.00f, -1.00f}, -90.0f); // against the right wall (its back 1 cm from it)
     place("S2-08", "SchoolDesk_01",             "SchoolDesk_01_1k.gltf",          {-2.21f, 0.00f,  1.00f}, -90.0f); // under the window; its book box opens at its back (-z), so -90 turns that toward the chair
-    place("S2-09", "SchoolChair_01",            "SchoolChair_01_1k.gltf",         {-1.58f, 0.00f,  1.00f}, -90.0f); // facing the desk
+    place("S2-09", "SchoolChair_01",            "SchoolChair_01_1k.gltf",         {-1.58f, 0.00f,  1.00f}, -90.0f, {0.0f, 0.0f, -0.327f}); // facing the desk; pivot: under its rear legs, which it tips back on in horror mode (HR4)
     place("S2-10", "alarm_clock_01",            "alarm_clock_01_1k.gltf",         {-2.25f, 0.883f, 1.20f},  90.0f); // on the desk top, 0.88 m up
     place("S2-11", "rubber_duck_toy",           "rubber_duck_toy_1k.gltf",        {-1.40f, 0.00f,  0.35f},   0.0f); // at the foot of the bed
     place("S2-12", "rocking_horse",             "scene.gltf",                     { 1.85f, 0.00f,  1.45f}, -135.0f); // pivot: under the runners, to measure
