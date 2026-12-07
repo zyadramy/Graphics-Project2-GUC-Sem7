@@ -53,7 +53,7 @@ Keep this repo private.
   - Model paths are relative to the repo root, for example `assets/models/Sofa_01/Sofa_01_1k.gltf`. Both `/` and `\` work.
   - A missing model or texture file prints a warning instead of crashing: the model draws nothing, the texture is drawn white.
   - A mesh with no colour texture uses its material's colour (the chandelier's lamps) on a 1x1 white texture, instead of whatever texture was bound before it.
-  - Glass (glTF `alphaMode` BLEND) is drawn after every opaque mesh, with blending, so both clock faces show through it. `Model::Draw` draws the opaque meshes and `Model::DrawTransparent` the glass; `Scene::draw` does both.
+  - Glass (glTF `alphaMode` BLEND) is drawn after every opaque mesh, with blending, so both clock faces show through it. `Model::Draw` draws the opaque meshes and `Model::DrawTransparent` the glass; `Scene::draw` does both. Glass whose file gives no opacity is drawn at 35%, or at 12% if its material is named glass: Poly Haven's glass has a black colour picture, and at 35% the oil lamp's chimney looked like a black tube (SC5).
   - Each `Model` has a bounding `box` in its own coordinates, found from its vertices (G5).
   - Each mesh keeps its material's glow colour (glTF `emissiveFactor`), sent as `material.emissive` (LT1). Only the oil lamp's flame has one.
 - **`Picking.h`:** Project 1's `laneAt` was removed because it used Project 1's lanes (`Config.h`).
