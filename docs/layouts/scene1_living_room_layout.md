@@ -19,7 +19,7 @@ The layout follows the living room mock-up from the theme pitch. The sizes are m
 |---|---|---|---|---|---|---|---|---|---|---|
 | S1-01 | Television_01 | -2.70 | 0.55 | 1.85 | 90 | 0.60 x 0.47 x 0.46 | Colour change | Shows static by itself |  |  |
 | S1-02 | Rockingchair_01 | 1.47 | -0.10 | -0.26 | 25 | 0.71 x 0.83 x 0.99 | Rotation | Rocks slowly by itself | (0.00, 1.12, 0.18) the centre of the runners' curve (radius 1.02 m), above the seat: rock about the model's x axis and the runners stay on the floor | Pivot at the centre of its runners' curve (G8 test) |
-| S1-03 | fancy_picture_frame_01 | -0.30 | 1.63 | -2.49 | 0 | 0.60 x 0.02 x 0.46 | Translation | Swings slowly | (0.00, 0.23, 0.01) top edge (the nail): swing about the model's z axis | Pivot at its top edge; hidden message behind it (R-01) |
+| S1-03 | fancy_picture_frame_01 | -0.30 | 1.63 | -2.49 | 0 | 0.60 x 0.02 x 0.46 | Translation | Swings slowly | (0.00, 0.23, 0.01) top edge (the nail): swing about the model's z axis | Pivot at its top edge; hidden message behind it (R-05) |
 | S1-04 | mantel_clock_01 | 0.05 | 0.52 | -1.00 | 0 | 0.34 x 0.13 x 0.16 | Scaling |  | (0.00, 0.00, 0.00) base: scale from here so it stays on the table | Scales from its base |
 | S1-05 | Sofa_01 | -0.31 | 0.00 | -2.11 | 0 | 1.57 x 0.66 x 0.80 |  |  |  |  |
 | S1-06 | CoffeeTable_01 | -0.30 | 0.00 | -1.00 | 0 | 1.54 x 0.97 x 0.52 |  |  |  |  |
@@ -34,16 +34,18 @@ The layout follows the living room mock-up from the theme pitch. The sizes are m
 
 The 11 models plus the 2 spares give 13; the scene needs 8 (p1). The spares can be dropped without changing the rest.
 
-## Interactions (suggested values, tuned in OB3)
+## Interactions (tuned in OB3)
 
 | ID | Object | Animation | E distance | E angle | Stand around |
 |---|---|---|---|---|---|
 | S1-01 | TV | Colour change | 2.5 m | 30 degrees | about 2 m in front of the screen, facing the left wall |
 | S1-02 | Rocking chair | Rotation | 2.0 m | 35 degrees | in front of the chair |
-| S1-03 | Picture frame | Translation | 2.5 m | 25 degrees | on the near side of the coffee table, facing the back wall (the table and the sofa are in between, so the range is long) |
-| S1-04 | Mantel clock | Scaling | 1.5 m | 30 degrees | at the near edge of the coffee table |
+| S1-03 | Picture frame | Translation | 3.0 m | 25 degrees | on the near side of the coffee table, facing the back wall (the table and the sofa are in between, so the range is long) |
+| S1-04 | Mantel clock | Scaling | 1.0 m | 30 degrees | at the near edge of the coffee table |
 
 The test runs on the floor plane from the player's position and yaw, with objectPos = the centre of the model's bounding box (IN2).
+
+OB3 changed two of the suggested values (2.5 m for the frame, 1.5 m for the clock). The clock stands in line with the frame, so the nearest-wins rule always picked the clock until it was out of range: now the frame works from 3.0 m and the clock only within 1.0 m, so the frame can be inspected from about 0.5 to 1 m in front of the coffee table, or from beside it. The close-up cameras and animations are in `src/game/Interactions.h`.
 
 ## Lights
 
