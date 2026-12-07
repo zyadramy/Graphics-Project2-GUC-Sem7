@@ -1,0 +1,11 @@
+Model Information:
+* title:	Jack-In-The-Box
+* source:	https://sketchfab.com/3d-models/jack-in-the-box-fc0b76b3381246298c5a75bb79b69c19
+* author:	376136 (https://sketchfab.com/TesniE)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Jack-In-The-Box" (https://sketchfab.com/3d-models/jack-in-the-box-fc0b76b3381246298c5a75bb79b69c19) by 376136 (https://sketchfab.com/TesniE) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

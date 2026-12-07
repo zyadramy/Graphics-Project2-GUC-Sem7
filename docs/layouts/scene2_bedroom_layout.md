@@ -4,7 +4,7 @@
 
 The plan is drawn by `tools/make_scene2_plan.py` (see the steps at the top of that file to export the PNG). Units are metres, with the same OpenGL axes as Scene 1: x to the right, y up, z toward the front wall. The floor is at y = 0.
 
-The Poly Haven models were downloaded and measured on Dec 7 (AS2): the sizes, origins and top heights below are from the files, and `src/game/Scene2.h` uses the same numbers. Their origins are at their bottom centres, except the football's and the desk lamp's (see their rows).
+The Poly Haven models were downloaded and measured on Dec 7 (AS2): the sizes, origins and top heights below are from the files, and `src/game/Scene2.h` uses the same numbers. Their origins are at their bottom centres, except the football's and the desk lamp's (see their rows). The 5 Sketchfab toys (CC BY 4.0, credited in `assets/README.md`) were downloaded and measured on Dec 7 too.
 
 ## Room
 
@@ -16,13 +16,13 @@ The Poly Haven models were downloaded and measured on Dec 7 (AS2): the sizes, or
 
 ## Models
 
-**x, y, z is where the model's origin goes** (the translate in its model matrix, G8). `ry` is the turn about y in degrees; at 0 the model faces +z (into the room from the back wall), at 90 it faces +x and at -90 it faces -x. Sizes are w x d x h: width along the model's x, depth along its z and height, before `ry`. The Sketchfab toys aren't picked yet: their sizes are placeholders, marked *.
+**x, y, z is where the model's origin goes** (the translate in its model matrix, G8). `ry` is the turn about y in degrees; at 0 the model faces +z (into the room from the back wall), at 90 it faces +x and at -90 it faces -x. Sizes are w x d x h: width along the model's x, depth along its z and height, before `ry`. The Sketchfab toys come in their own units and turned their own way: each has a scale in `Scene2.h`, their sizes are after it, and their x, y, z isn't where they stand (each row's Notes say where).
 
 | ID | Model | x | y | z | ry | Size w x d x h (m) | On E | Horror mode | Pivot (model coordinates) | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| S2-01 | Music box (Sketchfab) | 1.98 | 1.09 | -1.40 | -90 | 0.20 x 0.15 x 0.15 * | Rotation: spins while it plays | Spins slowly by itself | base centre; spin about y | On the drawer top. If none is picked, S2-10 spins instead |
+| S2-01 | Music box (Sketchfab) | 1.665 | 1.08 | -1.264 | -50.9 | 0.28 x 0.13 x 0.08 | Rotation: spins while it plays | Turns slowly by itself | its footprint's centre, (0.116, 0, -0.4126); spin about y | Scale 0.8. On the drawer top, centred at (1.98, 1.08, -1.40), its long side to the room: the file has it turned 39 degrees, 0.43 m from its origin |
 | S2-02 | football | 0.05 | 0.00 | 1.00 | 0 | 0.22 ball | Translation: rolls 1 m toward +x and back | | ball centre, (0.15, 0.111, 0); roll about z | On the floor: the ball's centre lands at (0.20, 0.11, 1.00). Poly Haven's file has two balls side by side, deflated and inflated (hence the API's 0.51 m): `football_1k.gltf`'s scene keeps only the inflated one (`assets/README.md`) |
-| S2-03 | Jack-in-the-box (Sketchfab) | 0.90 | 0.00 | -0.30 | 0 | 0.25 x 0.25 x 0.30 * | Scaling: springs up and grows | Bobs up and down | base centre; grow upward | On the floor. If none is picked, S2-11 grows instead |
+| S2-03 | Jack-in-the-box (Sketchfab) | 0.595 | 0.00 | -0.30 | -90 | 0.16 x 0.24 x 0.35 | Scaling: springs up and grows | Bobs up and down | base centre, (0, 0, -0.0339); grow upward | Scale 9 (3.9 cm tall in the file). On the floor, centred at (0.90, 0, -0.30); it faces +x in the file, so -90 turns it to the front |
 | S2-04 | desk_lamp_arm_01 | -0.25 | 0.70 | -1.77 | 90 | 0.20 x 0.61 x 0.89 | Colour change: flickers and shifts colour | Flickers | | A clamp-on arm lamp: its origin is its clamp. Clamped to the nightstand's right edge, its head over the nightstand leans toward the bed; its elbow reaches 32 cm past the nightstand's right side, 1.08 m up. Its bulb glows in the file (LT5) and is the room's point light (starts on) |
 | S2-05 | old_bed_frame | -1.40 | 0.00 | -0.98 | 0 | 0.91 x 2.00 x 1.20 | | | | Headboard (1.20 m, at its -z end) against the back wall; mattress top 0.50 m |
 | S2-06 | ClassicNightstand_01 | -0.55 | 0.00 | -1.77 | 0 | 0.57 x 0.42 x 0.70 | | | | Right of the bed, against the back wall, its open shelf facing the room; top 0.70 m |
@@ -31,11 +31,11 @@ The Poly Haven models were downloaded and measured on Dec 7 (AS2): the sizes, or
 | S2-09 | SchoolChair_01 | -1.58 | 0.00 | 1.00 | -90 | 0.57 x 0.68 x 1.01 | | (Tips back on its rear legs, if it replaces the rocking horse) | under the rear legs, (0, 0, -0.327); tip about x | Facing the desk; seat 0.50 m |
 | S2-10 | alarm_clock_01 | -2.25 | 0.883 | 1.20 | 90 | 0.13 x 0.07 x 0.17 | (Rotation, if it replaces the music box) | (Spins slowly) | base centre; spin about y | On the desk top, facing the room. Its glass face is drawn after the opaque meshes (G7) |
 | S2-11 | rubber_duck_toy | -1.40 | 0.00 | 0.35 | 0 | 0.21 x 0.30 x 0.29 | (Scaling, if it replaces the jack-in-the-box) | (Turns to face the player, if it replaces the doll) | base centre; grow upward; turn about y | On the floor at the foot of the bed |
-| S2-12 | Rocking horse (Sketchfab) | 1.85 | 0.00 | 1.45 | -135 | 0.35 x 0.90 x 0.70 * | | Rocks by itself | under the runners; rock about its x axis | Front-right corner, facing into the room. Measure its runners' curve like the rocking chair's (S1-02) |
-| S2-13 | Creepy doll (Sketchfab) | -1.40 | 0.50 | -1.55 | 0 | 0.25 x 0.20 x 0.45 * | | Slowly turns to face the player | base centre; turn about y | Sitting on the bed's pillow end. y = the mattress top: measure it in AS2 |
-| S2-14 | Teddy bear (Sketchfab) | 1.98 | 1.09 | -0.55 | -90 | 0.30 x 0.25 x 0.35 * | | | | On the drawer top |
+| S2-12 | Rocking horse (Sketchfab) | 1.911 | 0.169 | 1.289 | 135 | 0.97 x 0.44 x 0.56 | | Rocks 10 degrees each way | the centre of its runners' arc, (37, 1003, -195.8); rock about its z axis | Scale 0.0008 (the file is in mm). Front-right corner, centred at (1.80, 0, 1.40), facing the back-left: it faces +x in the file. Its runners are an arc of radius 1.22 m in the file (0.97 m here), so it rocks on them like the rocking chair (S1-02) |
+| S2-13 | Creepy doll (Sketchfab) | -1.40 | 0.504 | -1.467 | 0 | 0.40 x 0.29 x 0.50 | | Slowly turns to face the player | its feet, (0, 0, -1.0035); turn about y | Scale 0.0824. Standing on the bed's springs (0.50 m) at its head end, its feet at (-1.40, 0.50, -1.55). Its hair and veil are a cut-out texture (`model.frag`, AS2) |
+| S2-14 | Teddy bear (Sketchfab) | 1.967 | 1.083 | -0.548 | -90 | 0.35 x 0.25 x 0.18 | | | | Scale 0.0174. Lying on its back on the drawer top, centred at (1.98, 1.08, -0.55), its head toward the back wall |
 
-With only the Poly Haven models (S2-02, S2-04 to S2-11) the room has 9 different textured models and 4 interactive ones (S2-10 rotation, S2-02 translation, S2-11 scaling, S2-04 colour change), so it meets p1-2 even if no Sketchfab toy is picked. None of these models is in Scene 1 (p2).
+The room has 14 different textured models and 4 interactive ones (S2-01 rotation, S2-02 translation, S2-03 scaling, S2-04 colour change). With only the Poly Haven models (S2-02, S2-04 to S2-11) it would still have 9 and 4 (S2-10 and S2-11 standing in), so it meets p1-2 either way. None of these models is in Scene 1 (p2).
 
 ## Interactions (suggested values, tuned in OB4)
 
@@ -73,14 +73,11 @@ The test runs on the floor plane from the player's position and yaw, with object
 - No footprints overlap: the bed (x -1.85 to -0.94) and the nightstand (x -0.83 to -0.27) are 11 cm apart; the chair's front edge stops 1.4 cm short of the desk's edge (x -1.93).
 - The football's path (x 0.09 to 1.31, z 0.89 to 1.11) is clear of every other model and of the spawn point.
 - The window: the desk (0.88 m) is below its bottom edge (1.0 m). The alarm clock on it reaches 1.06 m, 25 cm in front of the wall, so its top shows against the window frame's bottom edge.
-- Small objects stand on the measured tops: the lamp on the nightstand (0.70 m), the alarm clock on the desk (0.88 m), the music box and the teddy on the drawer (1.08 m), the doll on the mattress (0.50 m).
+- Small objects stand on the measured tops: the lamp on the nightstand (0.70 m), the alarm clock on the desk (0.88 m), the music box and the teddy on the drawer (1.08 m), the doll on the bed's springs (0.50 m).
+- The rocking horse, turned 45 degrees, has its nearest corner at (1.30, 1.21): 9 cm clear of the football's path and 0.4 m from the spawn point. Rocking, its lowest point stays on the floor.
 
 ## Open points (AS2, SC2)
 
-- Pick the Sketchfab toys and replace the placeholder sizes; write down each author for the credits. Until then the alarm clock (S2-10) and the rubber duck (S2-11) are the interactive stand-ins, and the room has 9 models. CC-BY candidates checked on Dec 7 (downloadable, glTF, under 15,000 faces; check each one in Sketchfab's viewer first):
-  - Music box: sketchfab.com/3d-models/f76c3804b9df45e3a3e0d4b41f548583 by HenryP-F, or d93e0f676d9d41c1a7e33930befc366f by Nabbakadnashr.
-  - Jack-in-the-box: fc0b76b3381246298c5a75bb79b69c19 by Tesni Evans, or 79af17dfa9f24fcc9e80b0cf8c5cec3d by Danny_Taylor.
-  - Rocking horse: cef5f4c0aece4e8f8d670c0f27114d69 by mervemacit, or c7814a2dd9434847beac62ecb703f1d4 by Fabi_G.
-  - Creepy doll: b0f3298b350b4044bb8f0b97fdcd9ece by ew.benji, or 665be40799b84701be77542c9cde1e58 by Rukh3D (rigged: check it sits).
-  - Teddy bear: f7f6c575184e4b95b43f2e5fd9cebe4c by Schmoldt5000, or 8673cf294717420b929d72a488c8923a by Jessykat.
+- The 5 Sketchfab toys are in (Dec 7): the first choice for each, from the list of CC BY candidates, credited in `assets/README.md`. The alarm clock (S2-10) and the rubber duck (S2-11) stay as props: their interactions and horror motions step aside because the toys are in (`standInFor`).
+- The Assets tab of `docs/GUC_Project2_Requirements_Sheet_v5.xlsx` still lists S2-01, S2-03 and S2-12 to S2-14 as ideas: put in their links, authors and licences (AS3).
 - The room shell for this room is ready (`assets/models/RoomShell_Bedroom/`, SC3): `loadScene2` calls `addBedroomShell` from `src/game/RoomShell.h`.
