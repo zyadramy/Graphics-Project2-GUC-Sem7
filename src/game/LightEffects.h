@@ -75,13 +75,15 @@ public:
 
     // [LT6] The look's name in the top-left corner for 2 s after L, between Hud::begin() and end(). It sits
     // on a dark box, like the view captions (ViewButtons::caption), so it can be read over a bright room.
+    // [TS2] It's on the second line: the top line is for the counter and a close-up's "PRESS E TO GO BACK"
+    // (Interactions::drawHud), which it covered when L was pressed during a close-up or in a narrow window.
     void drawHud(Hud& hud, double now) const
     {
         if (changedAt < 0.0 || now - changedAt > 2.0)
             return;
         static const char* names[LookCount] = {"NORMAL", "MOONLIT", "EMBER", "PULSE", "COLOUR CYCLE"};
         const std::string label = std::string("LIGHTS: ") + names[look] + " - PRESS L FOR THE NEXT";
-        const float dot = 3.0f, x = 16.0f, y = 16.0f; // pixels from the window's top-left corner
+        const float dot = 3.0f, x = 16.0f, y = 16.0f + 13.0f * dot; // pixels from the window's top-left corner
         hud.rect(x - 3 * dot, y - 2 * dot, Hud::textWidth(label, dot) + 6 * dot, 11 * dot, glm::vec4(0.0f, 0.0f, 0.0f, 0.6f));
         hud.text(label, x, y, dot, glm::vec4(1.0f, 0.9f, 0.7f, 0.9f));
     }
