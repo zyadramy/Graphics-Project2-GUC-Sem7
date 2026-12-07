@@ -2,6 +2,7 @@
 // [G5] One room: its models, its lights, the spawn point, the walkable area and the room's box.
 // Both rooms are loaded at startup, so keys 1 and 2 switch between them at once (NV4).
 
+#include <cfloat>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -46,6 +47,13 @@ struct Light {
     glm::vec3 finalPosition() const { return position + interaction.offset + horror.offset; }
 };
 
+// [NV5] The floor area a solid object covers, as (x, z) on the floor: the player can't walk into it.
+// Player.h adds the player's radius to it, so their body stays out of the furniture, not only their feet.
+struct FloorBox {
+    std::string id; // the object's id
+    glm::vec2 min{0.0f}, max{0.0f};
+};
+
 struct Scene {
     std::string name;
     std::vector<std::unique_ptr<Model>> models; // one per object, loaded once
@@ -56,6 +64,7 @@ struct Scene {
     float spawnYaw = -90.0f; // degrees; front = (cos yaw, 0, sin yaw), as in camera.h
     glm::vec2 walkMin{-1.0f}, walkMax{1.0f};               // the walkable area on the floor, as (x, z) (SC4)
     glm::vec3 roomMin{-1.0f, 0.0f, -1.0f}, roomMax{1.0f}; // the room's box, to frame Top, Front and Side (VW2-VW4)
+    std::vector<FloorBox> floorBoxes; // [NV5] one per solid object, from findFloorBoxes()
 
     // Loads a model and places it, with its origin at `position`, turned `ry` degrees about y.
     // Returns the new object so the caller can set more fields. The reference is only valid until the
@@ -83,6 +92,35 @@ struct Scene {
             if (object.id == id)
                 return &object;
         return nullptr;
+    }
+
+    // [NV5] Gives every solid object its floor box: the smallest (x, z) box around its model's vertices,
+    // placed where the object stands at rest (both effect layers cleared). Call it once, after the room's
+    // objects are added (each loadScene does it). The boxes stay where they are while horror mode or an
+    // interaction moves an object: of the solid ones only the rocking chair moves, rocking a few degrees
+    // in place, and the movement keys are locked while an interaction plays.
+    void findFloorBoxes()
+    {
+        floorBoxes.clear();
+        for (const SceneObject& object : objects)
+        {
+            if (!object.solid || !object.model || !object.model->loaded())
+                continue;
+            SceneObject atRest = object;
+            atRest.interaction.clear();
+            atRest.horror.clear();
+            const glm::mat4 placed = atRest.modelMatrix();
+
+            FloorBox box{object.id, glm::vec2(FLT_MAX), glm::vec2(-FLT_MAX)};
+            for (const Mesh& mesh : object.model->meshes)
+                for (const Vertex& vertex : mesh.vertices)
+                {
+                    const glm::vec4 p = placed * glm::vec4(vertex.Position, 1.0f);
+                    box.min = glm::min(box.min, glm::vec2(p.x, p.z));
+                    box.max = glm::max(box.max, glm::vec2(p.x, p.z));
+                }
+            floorBoxes.push_back(box);
+        }
     }
 
     // Draws every visible object: the opaque parts first, then the see-through ones (glass) with

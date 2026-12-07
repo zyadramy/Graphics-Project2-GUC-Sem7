@@ -47,6 +47,8 @@ struct SceneObject {
     Layer interaction; // set while E plays the object's animation (IN1-IN4), cleared after it
     Layer horror;      // set by horror mode (HR4), and off while an interaction runs (T10)
     bool visible = true; // e.g. the ceiling is hidden in Top view (VW2)
+    bool solid = false;  // [NV5] large furniture the player can't walk through: it gets a box on the floor
+                         // (Scene::findFloorBoxes)
 
     // [G8] Model = T(position + movement) * R * S * T(pivot) * Ra * Sa * T(-pivot).
     // T, R and S place the model from its starting values, so its origin lands on `position` whatever

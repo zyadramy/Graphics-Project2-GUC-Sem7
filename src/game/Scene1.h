@@ -40,6 +40,13 @@ inline void loadScene1(Scene& s)
     s.add("R-05", dir + "HiddenMessage/hidden_message.obj",                             {-0.30f,  1.63f, -2.495f}, 0.0f)
         .glow = glm::vec3(0.15f); // a faint glow, so the message reads in the dark room
 
+    // [NV5] The large furniture the player can't walk through: the rocking chair, the sofa, the coffee table,
+    // the grandfather clock, the bookshelf, the armchair, the cabinet and the TV stand. Not the small things
+    // on the table, the frame, the mirror or the chandelier. Each gets a box on the floor around its model.
+    for (const char* id : {"S1-02", "S1-05", "S1-06", "S1-07", "S1-08", "S1-12", "S1-13", "TV-stand"})
+        s.find(id)->solid = true;
+    s.findFloorBoxes();
+
     // The layout's lights, lit by src/shaders/model.frag (LT1). The flashlight is the player's (LT4).
     // [LT2] The moonlight lights every surface that faces the window, all over the room.
     Light moon;
