@@ -2,7 +2,7 @@
 <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555"/></marker></defs>
 <rect width="100%" height="100%" fill="#fff"/>
 <text x="70" y="30" font-size="20" font-weight="bold" fill="#222">Scene 2: child's bedroom, top-down plan (ART2)</text>
-<text x="70" y="52" font-size="12" font-style="italic" fill="#555">1 square = 0.5 m. Back wall at the top. Poly Haven sizes from its API; Sketchfab toys (dashed) are placeholders until AS2 picks them.</text>
+<text x="70" y="52" font-size="12" font-style="italic" fill="#555">1 square = 0.5 m. Back wall at the top. Poly Haven sizes measured from the files (AS2); Sketchfab toys (dashed) are placeholders until AS2 picks them.</text>
 <line x1="120.0" y1="100.0" x2="120.0" y2="580.0" stroke="#eee"/>
 <line x1="180.0" y1="100.0" x2="180.0" y2="580.0" stroke="#eee"/>
 <line x1="240.0" y1="100.0" x2="240.0" y2="580.0" stroke="#eee"/>
@@ -26,7 +26,7 @@
 <circle cx="657.6" cy="172.0" r="180.0" fill="#9b59d0" fill-opacity="0.05" stroke="#9b59d0" stroke-dasharray="4 4" stroke-opacity="0.6"/>
 <circle cx="444.0" cy="460.0" r="240.0" fill="#e8833a" fill-opacity="0.05" stroke="#e8833a" stroke-dasharray="4 4" stroke-opacity="0.6"/>
 <circle cx="528.0" cy="304.0" r="180.0" fill="#3a86e8" fill-opacity="0.05" stroke="#3a86e8" stroke-dasharray="4 4" stroke-opacity="0.6"/>
-<circle cx="354.0" cy="124.0" r="240.0" fill="#2fa35a" fill-opacity="0.05" stroke="#2fa35a" stroke-dasharray="4 4" stroke-opacity="0.6"/>
+<circle cx="391.2" cy="130.0" r="240.0" fill="#2fa35a" fill-opacity="0.05" stroke="#2fa35a" stroke-dasharray="4 4" stroke-opacity="0.6"/>
 <rect x="156.0" y="136.0" width="528.0" height="408.0" fill="none" stroke="#d04040" stroke-width="1.5" stroke-dasharray="8 5"/>
 <rect x="120.0" y="100.0" width="600.0" height="480.0" fill="none" stroke="#333" stroke-width="6"/>
 <line x1="120.0" y1="400.0" x2="120.0" y2="520.0" stroke="#8fb8ff" stroke-width="8"/>
@@ -43,20 +43,20 @@
 <circle cx="528.0" cy="532.0" r="10" fill="#1d2f50"/>
 <text x="542.0" y="552.0" font-size="12" font-weight="bold" fill="#222">spawn</text>
 <g transform="translate(252.0 222.4) rotate(0.0)">
-<rect x="-54.0" y="-120.0" width="108.0" height="240.0" fill="#d8cfc4" fill-opacity="0.9" stroke="#555"/>
+<rect x="-54.6" y="-120.0" width="109.2" height="240.0" fill="#d8cfc4" fill-opacity="0.9" stroke="#555"/>
 <line x1="0" y1="0" x2="0" y2="116.0" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
 </g>
 <text x="252.0" y="216.4" font-size="11" fill="#222" text-anchor="middle">S2-05</text>
-<g transform="translate(657.6 220.0) rotate(90.0)">
+<g transform="translate(658.8 220.0) rotate(90.0)">
 <rect x="-103.2" y="-60.6" width="206.4" height="121.2" fill="#d8cfc4" fill-opacity="0.9" stroke="#555"/>
 <line x1="0" y1="0" x2="0" y2="56.6" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
 </g>
-<text x="657.6" y="214.0" font-size="11" fill="#222" text-anchor="middle">S2-07</text>
-<g transform="translate(156.0 460.0) rotate(-90.0)">
+<text x="658.8" y="214.0" font-size="11" fill="#222" text-anchor="middle">S2-07</text>
+<g transform="translate(154.8 460.0) rotate(90.0)">
 <rect x="-42.6" y="-33.0" width="85.2" height="66.0" fill="#d8cfc4" fill-opacity="0.9" stroke="#555"/>
-<line x1="0" y1="0" x2="0" y2="29.0" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="0" y1="0" x2="0" y2="-29.0" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
 </g>
-<text x="156.0" y="454.0" font-size="11" fill="#222" text-anchor="middle">S2-08</text>
+<text x="154.8" y="454.0" font-size="11" fill="#222" text-anchor="middle">S2-08</text>
 <g transform="translate(230.4 460.0) rotate(90.0)">
 <rect x="-34.2" y="-40.8" width="68.4" height="81.6" fill="#d8cfc4" fill-opacity="0.9" stroke="#555"/>
 <line x1="0" y1="0" x2="0" y2="36.8" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
@@ -67,16 +67,16 @@
 <line x1="0" y1="0" x2="0" y2="50.0" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
 </g>
 <text x="642.0" y="508.0" font-size="11" fill="#222" text-anchor="middle">S2-12</text>
-<g transform="translate(354.0 124.0) rotate(0.0)">
-<rect x="-37.2" y="-24.6" width="74.4" height="49.2" fill="#2fa35a" fill-opacity="0.85" stroke="#555"/>
-<line x1="0" y1="0" x2="0" y2="20.6" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
-</g>
-<text x="354.0" y="175.2" font-size="11" fill="#222" text-anchor="middle">S2-04</text>
 <g transform="translate(354.0 127.6) rotate(0.0)">
 <rect x="-34.2" y="-25.2" width="68.4" height="50.4" fill="#d8cfc4" fill-opacity="0.9" stroke="#555"/>
 <line x1="0" y1="0" x2="0" y2="21.2" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
 </g>
 <text x="354.0" y="121.6" font-size="11" fill="#222" text-anchor="middle">S2-06</text>
+<g transform="translate(391.2 130.0) rotate(-90.0)">
+<rect x="-12.0" y="-36.6" width="24.0" height="73.2" fill="#2fa35a" fill-opacity="0.85" stroke="#555"/>
+<line x1="0" y1="0" x2="0" y2="-32.6" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+</g>
+<text x="391.2" y="180.6" font-size="11" fill="#222" text-anchor="middle">S2-04</text>
 <g transform="translate(657.6 274.0) rotate(90.0)">
 <rect x="-18.0" y="-15.0" width="36.0" height="30.0" fill="#d8cfc4" fill-opacity="0.9" stroke="#555" stroke-dasharray="5 3"/>
 </g>
@@ -97,18 +97,18 @@
 <rect x="-13.2" y="-13.2" width="26.4" height="26.4" fill="#e8833a" fill-opacity="0.85" stroke="#555"/>
 </g>
 <text x="444.0" y="442.8" font-size="11" fill="#222" text-anchor="middle">S2-02</text>
-<g transform="translate(150.0 484.0) rotate(-90.0)">
-<rect x="-13.8" y="-10.2" width="27.6" height="20.4" fill="#9b59d0" fill-opacity="0.85" stroke="#555"/>
-</g>
-<text x="150.0" y="511.8" font-size="11" fill="#222" text-anchor="middle">S2-10</text>
 <g transform="translate(657.6 172.0) rotate(90.0)">
 <rect x="-12.0" y="-9.0" width="24.0" height="18.0" fill="#9b59d0" fill-opacity="0.85" stroke="#555" stroke-dasharray="5 3"/>
 </g>
 <text x="657.6" y="156.0" font-size="11" fill="#222" text-anchor="middle">S2-01</text>
+<g transform="translate(151.2 484.0) rotate(-90.0)">
+<rect x="-7.8" y="-4.2" width="15.6" height="8.4" fill="#9b59d0" fill-opacity="0.85" stroke="#555"/>
+</g>
+<text x="151.2" y="505.8" font-size="11" fill="#222" text-anchor="middle">S2-10</text>
 <line x1="458.0" y1="460.0" x2="564.0" y2="460.0" stroke="#e8833a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
 <text x="464.0" y="478.0" font-size="10" fill="#b0601e">rolls 1 m and back</text>
-<circle cx="354.0" cy="142.0" r="9" fill="#ffd23f" stroke="#c9a000"/>
-<circle cx="354.0" cy="142.0" r="70" fill="#ffd23f" fill-opacity="0.12"/>
+<circle cx="368.4" cy="127.6" r="9" fill="#ffd23f" stroke="#c9a000"/>
+<circle cx="368.4" cy="127.6" r="70" fill="#ffd23f" fill-opacity="0.12"/>
 <line x1="420.0" y1="650.0" x2="420.0" y2="618.0" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
 <text x="428.0" y="646.0" font-size="10" fill="#333">Front view camera</text>
 <line x1="790.0" y1="340.0" x2="758.0" y2="340.0" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>

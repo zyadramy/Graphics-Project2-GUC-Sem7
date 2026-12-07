@@ -19,15 +19,17 @@ X0, X1, Z0, Z1 = -2.5, 2.5, -2.0, 2.0
 INTERACTIVE = {"S2-01": "#9b59d0", "S2-02": "#e8833a", "S2-03": "#3a86e8", "S2-04": "#2fa35a",
                "S2-10": "#9b59d0", "S2-11": "#3a86e8"}
 
-# id, label, x, z, ry, width, depth, kind ("model", "toy" = Sketchfab placeholder, "fallback")
+# id, label, x, z, ry, width, depth, kind ("model", "toy" = Sketchfab placeholder, "fallback").
+# x, z is the middle of the footprint: the model's origin, except the desk lamp's (its origin is its clamp) and
+# the drawer's (its drawers stand open), measured in AS2.
 MODELS = [
-    ("S2-05", "Bed", -1.40, -0.98, 0, 0.90, 2.00, "model"),
+    ("S2-05", "Bed", -1.40, -0.98, 0, 0.91, 2.00, "model"),
     ("S2-06", "Nightstand", -0.55, -1.77, 0, 0.57, 0.42, "model"),
-    ("S2-04", "Desk lamp", -0.55, -1.80, 0, 0.62, 0.41, "model"),
-    ("S2-07", "Drawer", 1.98, -1.00, -90, 1.72, 1.01, "model"),
-    ("S2-08", "Desk", -2.20, 1.00, 90, 0.71, 0.55, "model"),
+    ("S2-04", "Desk lamp", -0.24, -1.75, 90, 0.20, 0.61, "model"),
+    ("S2-07", "Drawer", 1.99, -1.00, -90, 1.72, 1.01, "model"),
+    ("S2-08", "Desk", -2.21, 1.00, -90, 0.71, 0.55, "model"),
     ("S2-09", "Chair", -1.58, 1.00, -90, 0.57, 0.68, "model"),
-    ("S2-10", "Alarm clock", -2.25, 1.20, 90, 0.23, 0.17, "fallback"),
+    ("S2-10", "Alarm clock", -2.24, 1.20, 90, 0.13, 0.07, "fallback"),
     ("S2-02", "Football", 0.20, 1.00, 0, 0.22, 0.22, "model"),
     ("S2-11", "Duck", -1.40, 0.35, 0, 0.21, 0.30, "fallback"),
     ("S2-01", "Music box", 1.98, -1.40, -90, 0.20, 0.15, "toy"),
@@ -38,7 +40,8 @@ MODELS = [
 ]
 
 # E ranges: id, x, z, distance
-RANGES = [("S2-01", 1.98, -1.40, 1.5), ("S2-02", 0.20, 1.00, 2.0), ("S2-03", 0.90, -0.30, 1.5), ("S2-04", -0.55, -1.80, 2.0)]
+RANGES = [("S2-01", 1.98, -1.40, 1.5), ("S2-02", 0.20, 1.00, 2.0), ("S2-03", 0.90, -0.30, 1.5), ("S2-04", -0.24, -1.75, 2.0)]
+FACES_BACK = {"S2-08", "S2-04"}  # the desk's open side and the lamp's head are at their -z (ART2): arrow reversed
 
 SPAWN = (0.90, 1.60, -132.0)  # x, z, yaw (front = (cos yaw, 0, sin yaw))
 WINDOW = (0.5, 1.5)           # z range on the left wall
@@ -54,7 +57,7 @@ def main():
          '<rect width="100%" height="100%" fill="#fff"/>',
          '<text x="70" y="30" font-size="20" font-weight="bold" fill="#222">Scene 2: child\'s bedroom, top-down plan (ART2)</text>',
          '<text x="70" y="52" font-size="12" font-style="italic" fill="#555">1 square = 0.5 m. Back wall at the top. '
-         'Poly Haven sizes from its API; Sketchfab toys (dashed) are placeholders until AS2 picks them.</text>']
+         'Poly Haven sizes measured from the files (AS2); Sketchfab toys (dashed) are placeholders until AS2 picks them.</text>']
     # grid
     for i in range(int((X1 - X0) * 2) + 1):
         x = OX + i * S / 2
@@ -107,7 +110,8 @@ def main():
         o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" fill-opacity="%s" stroke="#555"%s/>'
                  % (-w * S / 2, -dep * S / 2, w * S, dep * S, fill, op, dash))
         if w * dep > 0.1:
-            o.append('<line x1="0" y1="0" x2="0" y2="%.1f" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>' % (dep * S / 2 - 4))
+            sign = -1 if mid in FACES_BACK else 1
+            o.append('<line x1="0" y1="0" x2="0" y2="%.1f" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>' % (sign * (dep * S / 2 - 4)))
         o.append('</g>')
         ty = cy - max(w, dep) * S / 2 - 4 if w * dep < 0.1 else cy - 6
         if mid in ("S2-04", "S2-10"):  # on top of another model: label below it
@@ -119,7 +123,7 @@ def main():
     o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#e8833a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>' % (a + 14, b, c, d))
     o.append('<text x="%.1f" y="%.1f" font-size="10" fill="#b0601e">rolls 1 m and back</text>' % (a + 20, b + 18))
     # lamp light
-    lx, ly = P(-0.55, -1.65)
+    lx, ly = P(-0.43, -1.77)
     o.append('<circle cx="%.1f" cy="%.1f" r="9" fill="#ffd23f" stroke="#c9a000"/>' % (lx, ly))
     o.append('<circle cx="%.1f" cy="%.1f" r="70" fill="#ffd23f" fill-opacity="0.12"/>' % (lx, ly))
     # view cameras

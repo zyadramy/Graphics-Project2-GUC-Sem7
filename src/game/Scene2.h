@@ -3,8 +3,8 @@
 // box, the walkable area, the spawn point, the room shell (SC3), the lights and the 14 models.
 // The models are D's (AS2). Until a model's folder is in assets/models/, its line is skipped quietly (one
 // console line says how many are in), so the room already opens with its shell and its lights.
-// Each position is where the model's origin goes, assuming the origin is at the model's bottom centre (the
-// football's at its centre): ART2 says to measure them once the files are in, and correct them here and there.
+// Each position is where the model's origin goes. The Poly Haven models' origins were measured when they came
+// in (AS2): each is at the model's bottom centre, except the football's and the desk lamp's (see their lines).
 // ry is the turn about y in degrees (0 faces +z); the pivots are in the model's own coordinates.
 // The 4 interactive objects are in Interactions.h (OB2) and the horror motions in Horror.h (HR4).
 
@@ -39,20 +39,20 @@ inline void loadScene2(Scene& s)
     };
 
     //    ID       folder in assets/models/     file in it                        position (x, y, z)         ry      pivot
-    place("S2-01", "music_box",                 "scene.gltf",                     { 1.98f, 1.09f, -1.40f}, -90.0f); // on the drawer; spins about its base centre
-    place("S2-02", "football",                  "football_1k.gltf",               { 0.20f, 0.11f,  1.00f},   0.0f); // origin at the ball's centre, 0.11 m up
+    place("S2-01", "music_box",                 "scene.gltf",                     { 1.98f, 1.08f, -1.40f}, -90.0f); // on the drawer (its top is 1.08 m up); spins about its base centre
+    place("S2-02", "football",                  "football_1k.gltf",               { 0.05f, 0.00f,  1.00f},   0.0f, {0.15f, 0.111f, 0.0f}); // [AS2] the ball's centre is its pivot, 0.15 m along x and 0.11 m up from the file's origin: it lands at (0.20, 0.11, 1.00)
     place("S2-03", "jack_in_the_box",           "scene.gltf",                     { 0.90f, 0.00f, -0.30f},   0.0f); // grows from its base centre
-    place("S2-04", "desk_lamp_arm_01",          "desk_lamp_arm_01_1k.gltf",       {-0.55f, 0.70f, -1.80f},   0.0f); // on the nightstand; the point light
+    place("S2-04", "desk_lamp_arm_01",          "desk_lamp_arm_01_1k.gltf",       {-0.25f, 0.70f, -1.77f},  90.0f); // [AS2] the origin is its clamp: clamped to the nightstand's right edge, its head over the nightstand toward the bed; the point light
     place("S2-05", "old_bed_frame",             "old_bed_frame_1k.gltf",          {-1.40f, 0.00f, -0.98f},   0.0f); // headboard against the back wall
     place("S2-06", "ClassicNightstand_01",      "ClassicNightstand_01_1k.gltf",   {-0.55f, 0.00f, -1.77f},   0.0f);
-    place("S2-07", "vintage_wooden_drawer_01",  "vintage_wooden_drawer_01_1k.gltf", { 1.98f, 0.00f, -1.00f}, -90.0f); // against the right wall
-    place("S2-08", "SchoolDesk_01",             "SchoolDesk_01_1k.gltf",          {-2.20f, 0.00f,  1.00f},  90.0f); // under the window
+    place("S2-07", "vintage_wooden_drawer_01",  "vintage_wooden_drawer_01_1k.gltf", { 2.05f, 0.00f, -1.00f}, -90.0f); // against the right wall (its back 1 cm from it)
+    place("S2-08", "SchoolDesk_01",             "SchoolDesk_01_1k.gltf",          {-2.21f, 0.00f,  1.00f}, -90.0f); // under the window; its book box opens at its back (-z), so -90 turns that toward the chair
     place("S2-09", "SchoolChair_01",            "SchoolChair_01_1k.gltf",         {-1.58f, 0.00f,  1.00f}, -90.0f); // facing the desk
-    place("S2-10", "alarm_clock_01",            "alarm_clock_01_1k.gltf",         {-2.25f, 0.75f,  1.20f},  90.0f); // on the desk (its top height is a guess)
+    place("S2-10", "alarm_clock_01",            "alarm_clock_01_1k.gltf",         {-2.25f, 0.883f, 1.20f},  90.0f); // on the desk top, 0.88 m up
     place("S2-11", "rubber_duck_toy",           "rubber_duck_toy_1k.gltf",        {-1.40f, 0.00f,  0.35f},   0.0f); // at the foot of the bed
     place("S2-12", "rocking_horse",             "scene.gltf",                     { 1.85f, 0.00f,  1.45f}, -135.0f); // pivot: under the runners, to measure
     place("S2-13", "creepy_doll",               "scene.gltf",                     {-1.40f, 0.50f, -1.55f},   0.0f); // on the pillow (the mattress top is a guess)
-    place("S2-14", "teddy_bear",                "scene.gltf",                     { 1.98f, 1.09f, -0.55f}, -90.0f); // on the drawer
+    place("S2-14", "teddy_bear",                "scene.gltf",                     { 1.98f, 1.08f, -0.55f}, -90.0f); // on the drawer
     if (found < listed)
         std::cout << s.name << ": " << found << " of its " << listed
                   << " models are in assets/models/ so far (AS2); the others are skipped" << std::endl;
@@ -83,7 +83,7 @@ inline void loadScene2(Scene& s)
     Light lamp;
     lamp.type = Light::Point;
     lamp.name = "Desk lamp";
-    lamp.position = glm::vec3(-0.45f, 1.35f, -1.70f); // the bulb: measure it once the lamp is in (AS2)
+    lamp.position = glm::vec3(-0.43f, 1.40f, -1.77f); // the bulb, as placed above (AS2)
     lamp.color = glm::vec3(1.0f, 0.85f, 0.6f);
     lamp.intensity = 1.3f;   // softer than the oil lamp up close (the wall is 30 cm behind it),
     lamp.linear = 0.22f;     //   but it fades more slowly, so it still reaches the front of the room
