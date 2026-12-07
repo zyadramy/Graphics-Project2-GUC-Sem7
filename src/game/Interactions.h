@@ -167,7 +167,8 @@ inline void animateDeskLamp(SceneObject& lamp, Scene& scene, float t, float seco
     const float brightness = glm::mix(1.3f * on, 1.0f, settle);
 
     lamp.interaction.tint = colour;
-    lamp.interaction.glow = colour * (0.5f * on * (1.0f - settle)); // [LT1] the whole lamp glows (one mesh or not)
+    lamp.interaction.glow = colour * (0.5f * on * (1.0f - settle)); // [LT1] the whole lamp glows (one mesh or not);
+                                                                     // matchGlowsToLights takes it off while 8 has it off
     if (Light* light = lightNamed(scene, "Desk lamp"))
     {
         light->interaction.color = colour;
@@ -339,8 +340,8 @@ public:
     CameraPose camera(const CameraPose& playerCamera) const { return running() ? pose : playerCamera; }
 
     // [PL2] Hide the player model during this interaction? Decided once, when E is pressed: yes if the
-    // camera's way in passes through the player, or the player stands between the close-up and the
-    // object. Never switched halfway, so the model doesn't pop in or out while the camera moves.
+    // camera's way in passes through the player, the player stands between the close-up and the object, or
+    // the close-up would see them (TS2). Never switched halfway, so the model doesn't pop in or out while the camera moves.
     bool hidesPlayer() const { return running() && hidePlayer; }
 
     // [IN2] The object E would inspect now, as an index into `list`, or -1: of the objects in this scene
@@ -474,6 +475,32 @@ private:
         const float bodyRadius = 0.45f;
         hidePlayer = distanceToSegment(feet, flat(pose.position), flat(target.position)) < bodyRadius ||
                      distanceToSegment(feet, flat(target.position), flat(lookPoint)) < bodyRadius;
+        // [TS2] Or the close-up would see them, standing beside or past the object: its pose, and for one that turns
+        // to follow its object (the football, OB4) the poses along the animation too (a follow animation must
+        // change only its object, as animateFootball does).
+        hidePlayer = hidePlayer || seesPlayer(target, player);
+        for (int i = 1; i < 10 && !hidePlayer && item.follow; ++i)
+        {
+            SceneObject moved = atRest;
+            item.animate(moved, scene, item.seconds * i / 10.0f, item.seconds);
+            hidePlayer = seesPlayer(lookAtPose(restCentre + item.eye, moved.centre() + item.look), player);
+        }
+    }
+
+    // [TS2] Is any part of the player's body (feet to head, both sides) within 42 degrees of where the camera looks?
+    // That cone holds the whole picture at 16:9 (the 45-degree view is 22.5 degrees up and down and 37.6 to the sides).
+    static bool seesPlayer(const CameraPose& camera, const Player& player)
+    {
+        const glm::vec3 front = camera.front();
+        for (float height : {0.1f, 0.9f, 1.7f})
+            for (float side : {-0.25f, 0.0f, 0.25f})
+            {
+                const glm::vec3 to = player.position + glm::vec3(0.0f, height, 0.0f) + player.right() * side - camera.position;
+                const float length = glm::length(to);
+                if (length > 1e-4f && glm::dot(front, to / length) > std::cos(glm::radians(42.0f)))
+                    return true;
+            }
+        return false;
     }
 
     // [IN4] The animation is over (or E, P or a view key ended it): the object resets now and the camera

@@ -70,7 +70,7 @@ public:
             return;
         static const char* names[2] = {"SCENE 1: LIVING ROOM", "SCENE 2: BEDROOM"};
         const std::string label = std::string(names[current]) + " - PRESS 1 OR 2 TO SWITCH";
-        const float dot = 3.0f, x = 16.0f, y = 16.0f + 13.0f * dot; // one line below the look's name
+        const float dot = 3.0f, x = 16.0f, y = 16.0f + 26.0f * dot; // one line below the look's name
         hud.rect(x - 3 * dot, y - 2 * dot, Hud::textWidth(label, dot) + 6 * dot, 11 * dot, glm::vec4(0.0f, 0.0f, 0.0f, 0.6f));
         hud.text(label, x, y, dot, glm::vec4(0.85f, 0.9f, 1.0f, 0.9f));
     }

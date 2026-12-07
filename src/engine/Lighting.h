@@ -79,6 +79,8 @@ inline void matchGlowsToLights(Scene& scene, const bool lightsOn[3])
         object->materialGlow = lightsOn[light.type] ? light.interaction.color * light.interaction.intensity *
                                                           light.horror.color * light.horror.intensity
                                                     : glm::vec3(0.0f);
+        if (!lightsOn[light.type]) // [TS2] nor the glow its interaction adds (the desk lamp, OB2): only its tint plays
+            object->interaction.glow = glm::vec3(0.0f);
     }
 }
 
