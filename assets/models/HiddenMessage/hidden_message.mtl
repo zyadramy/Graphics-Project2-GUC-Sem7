@@ -1,0 +1,5 @@
+# [OB1] R-05, the hidden message. Written by tools/make_hidden_message.py.
+newmtl hidden_message
+Kd 1.0 1.0 1.0
+d 1.0
+map_Kd hidden_message.png

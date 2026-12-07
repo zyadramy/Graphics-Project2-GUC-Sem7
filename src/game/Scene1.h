@@ -2,8 +2,7 @@
 // [SC1] Scene 1, the living room, from its layout (docs/layouts/scene1_living_room_layout.md, ART1).
 // Each position is where the model's origin goes; ry is its turn about y in degrees (0 faces +z);
 // the pivots are in the model's own coordinates (the Assets sheet's Pivot column).
-// Still to come: the room shell (SC3), the interactions (OB1) and the lights' final tuning once the walls
-// are in (LT5).
+// The room shell is added by RoomShell.h (SC3) and the interactions are in Interactions.h (IN1, OB1).
 
 #include <string>
 
@@ -36,6 +35,10 @@ inline void loadScene1(Scene& s)
     s.add("S1-13", dir + "GothicCabinet_01/GothicCabinet_01_1k.gltf",                   {-2.10f,  0.00f, -2.01f},  0.0f); // spare
     // [SC1] The TV stand: a plain box (not one of the 8 models), so the TV doesn't float. Its origin is its bottom centre.
     s.add("TV-stand", dir + "tv_stand/tv_stand.obj",                                    {-2.72f,  0.00f,  1.85f},  0.0f);
+    // [OB1] R-05, the hidden message: a 0.50 x 0.36 m picture on the back wall, 5 mm in front of it, behind the
+    // picture frame (S1-03), which hides it until E slides the frame aside. Made by tools/make_hidden_message.py.
+    s.add("R-05", dir + "HiddenMessage/hidden_message.obj",                             {-0.30f,  1.63f, -2.495f}, 0.0f)
+        .glow = glm::vec3(0.15f); // a faint glow, so the message reads in the dark room
 
     // The layout's lights, lit by src/shaders/model.frag (LT1). The flashlight is the player's (LT4).
     // [LT2] The moonlight lights every surface that faces the window, all over the room.
