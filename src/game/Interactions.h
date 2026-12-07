@@ -178,7 +178,8 @@ inline void animateDeskLamp(SceneObject& lamp, Scene& scene, float t, float seco
 // [IN1] [OB3] Every interactive object, in both rooms. E only looks for the ones in the active scene, and
 // the counter (IN6) counts them all, 4 per room. The eye and look points are from the object's bounding-box
 // centre at rest, in world metres; the suggested distances and angles are in each room's layout in
-// docs/layouts/. Scene 2's close-ups follow ART2's "Stand around" column, to tune in OB4 once its models are in.
+// docs/layouts/. Scene 2's close-ups follow ART2's "Stand around" column. [OB4] The football's, the desk lamp's, the
+// alarm clock's and the rubber duck's were set from renders of the placed models; the 2 toys' stay as suggested.
 inline std::vector<Interactable> interactables()
 {
     std::vector<Interactable> list;
@@ -200,18 +201,18 @@ inline std::vector<Interactable> interactables()
     add("S1-02", "ROCKING CHAIR",   2.0f,   35.0f, {-0.65f, 0.45f,  1.75f}, { 0.00f, 0.00f, 0.00f},   4.0f,  animateRockingChair);
     add("S1-03", "PICTURE FRAME",   3.0f,   25.0f, { 0.33f, -0.05f, 1.15f}, { 0.33f, 0.00f, 0.00f},   4.5f,  animatePictureFrame);
     add("S1-04", "MANTEL CLOCK",    1.0f,   30.0f, { 0.00f, 0.25f,  0.60f}, { 0.00f, 0.07f, 0.00f},   4.0f,  animateMantelClock);
-    // [OB2] Scene 2 (ART2): the camera stands in front of the drawer for the music box, about 1.2 m from the
+    // [OB2] Scene 2 (ART2): the camera stands in front of the drawer for the music box, about 0.9 m from the
     // football's path (and turns with it), in front of the jack-in-the-box, and between the bed and the drawer
     // for the lamp.
     add("S2-01", "MUSIC BOX",       1.5f,   30.0f, {-0.70f, 0.25f,  0.10f}, { 0.00f, 0.00f, 0.00f},   4.0f,  animateSpin);
-    add("S2-02", "FOOTBALL",        2.0f,   35.0f, { 0.50f, 0.60f, -0.90f}, { 0.00f, 0.00f, 0.00f},   4.5f,  animateFootball);
+    add("S2-02", "FOOTBALL",        2.0f,   35.0f, { 0.45f, 0.45f, -0.60f}, { 0.00f, 0.00f, 0.00f},   4.5f,  animateFootball);
     list.back().follow = true;
     add("S2-03", "JACK-IN-THE-BOX", 1.5f,   30.0f, { 0.00f, 0.35f,  0.85f}, { 0.00f, 0.10f, 0.00f},   4.0f,  animateSpringUp);
-    add("S2-04", "DESK LAMP",       2.0f,   30.0f, { 0.35f, 0.25f,  1.20f}, { 0.00f, 0.05f, 0.00f},   4.0f,  animateDeskLamp);
+    add("S2-04", "DESK LAMP",       2.0f,   30.0f, { 0.35f, 0.20f,  1.35f}, { 0.00f, -0.05f, 0.00f},   4.0f,  animateDeskLamp);
     // [OB2] The Poly Haven stand-ins, if the Sketchfab toy isn't in (ART2, AS2): the alarm clock on the desk spins
     // instead of the music box, and the rubber duck grows instead of the jack-in-the-box. [AS2] The duck's camera
     // stands at its front right: straight in front of it, it was inside the school chair.
-    add("S2-10", "ALARM CLOCK",     1.5f,   30.0f, { 0.75f, 0.35f,  0.15f}, { 0.00f, 0.00f, 0.00f},   4.0f,  animateSpin);
+    add("S2-10", "ALARM CLOCK",     1.5f,   30.0f, { 0.45f, 0.18f,  0.10f}, { 0.00f, 0.00f, 0.00f},   4.0f,  animateSpin);
     list.back().standInFor = "S2-01";
     add("S2-11", "RUBBER DUCK",     1.5f,   30.0f, { 0.55f, 0.35f,  0.55f}, { 0.00f, 0.08f, 0.00f},   4.0f,  animateSpringUp);
     list.back().standInFor = "S2-03";

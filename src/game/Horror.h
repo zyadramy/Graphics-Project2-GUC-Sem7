@@ -30,6 +30,8 @@ struct HorrorMotion {
     float bob = 0.0f;       // metres: it hops this high off its place and back down (the jack-in-the-box),
     float bobPeriod = 1.0f; //   once every bobPeriod seconds
     bool facePlayer = false; // it slowly turns about its own y axis to face the player (the creepy doll)
+    glm::vec3 tip{0.0f};    // degrees about the model's own x, y and z axes, around its pivot, one way only: it tips
+    float tipPeriod = 1.0f; //   over this far and settles back, then rests, once every tipPeriod seconds (the chair)
     std::string standInFor; // [ART2] it moves only while the scene has no object with this id (the alarm clock
                             // stands in for the music box)
 };
@@ -38,7 +40,7 @@ struct HorrorMotion {
 // doesn't have is skipped, so one list serves both rooms.
 inline std::vector<HorrorMotion> horrorMotions()
 {
-    std::vector<HorrorMotion> m(9);
+    std::vector<HorrorMotion> m(11);
     m[0].id = "S1-01"; m[0].flicker = true;                             // TV: shows static by itself
     m[1].id = "S1-02"; m[1].swing = {9.0f, 0.0f, 0.0f};                 // rocking chair: rocks about its runners' curve,
                        m[1].period = {2.6f, 1.0f, 1.0f};                //   so the runners stay on the floor
@@ -56,6 +58,12 @@ inline std::vector<HorrorMotion> horrorMotions()
     m[7].id = "S2-12"; m[7].swing = {10.0f, 0.0f, 0.0f};                // rocking horse: rocks on its runners
                        m[7].period = {2.2f, 1.0f, 1.0f};
     m[8].id = "S2-13"; m[8].facePlayer = true;                          // creepy doll: slowly turns to face the player
+    // The Poly Haven stand-ins, while those Sketchfab toys aren't in (AS2): the rubber duck turns to watch the
+    // player instead of the doll, and the school chair tips back on its rear legs and drops back down instead of
+    // the rocking horse rocking (its pivot is under the rear legs, in Scene2.h).
+    m[9].id = "S2-11"; m[9].facePlayer = true; m[9].standInFor = "S2-13";
+    m[10].id = "S2-09"; m[10].tip = {-12.0f, 0.0f, 0.0f};               // -12 about x lifts its front legs
+                        m[10].tipPeriod = 4.0f; m[10].standInFor = "S2-12";
     return m;
 }
 
@@ -86,7 +94,7 @@ public:
     // How strongly the horror motions play right now, 0 to 1 (eases in when turned on, out when turned off).
     float strength() const { return level; }
 
-    // Call once per frame with the active scene, glfwGetTime() and where the player stands (for the doll).
+    // Call once per frame with the active scene, glfwGetTime() and where the player stands (for the doll, or the duck).
     // It eases in over 1.5 s when turned on and out over 0.5 s when turned off; once it's back to 0, every
     // motion's horror layer is cleared, so the scene is exactly as it was. Before a scene switch, call
     // leave() with the room being left (NV4).
@@ -122,6 +130,10 @@ public:
             object->horror.rotation = amount * glm::vec3(wave(motion.swing.x, motion.period.x),
                                                          wave(motion.swing.y, motion.period.y),
                                                          wave(motion.swing.z, motion.period.z));
+            // A tip one way and back: the upper half of a sine, squared so it lifts off and lands softly, then
+            // a rest as long as the tip, so it looks pushed rather than swinging.
+            const float up = std::sin(2.0f * 3.14159265f * time / motion.tipPeriod);
+            object->horror.rotation += amount * motion.tip * (up > 0.0f ? up * up : 0.0f);
             object->horror.tint = motion.flicker ? glm::mix(glm::vec3(1.0f), staticTint(), amount) : glm::vec3(1.0f);
             // A hop off its place and back down, never below it (so nothing sinks into the floor).
             const float hop = 0.5f - 0.5f * std::cos(2.0f * 3.14159265f * time / motion.bobPeriod);

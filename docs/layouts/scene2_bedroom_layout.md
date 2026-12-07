@@ -28,9 +28,9 @@ The Poly Haven models were downloaded and measured on Dec 7 (AS2): the sizes, or
 | S2-06 | ClassicNightstand_01 | -0.55 | 0.00 | -1.77 | 0 | 0.57 x 0.42 x 0.70 | | | | Right of the bed, against the back wall, its open shelf facing the room; top 0.70 m |
 | S2-07 | vintage_wooden_drawer_01 | 2.05 | 0.00 | -1.00 | -90 | 1.72 x 1.01 x 1.09 | | | | Against the right wall (its back 1 cm from it), facing into the room; top 1.08 m. Its drawers stand a little open, up to 12 cm |
 | S2-08 | SchoolDesk_01 | -2.21 | 0.00 | 1.00 | -90 | 0.71 x 0.55 x 0.88 | | | | Against the left wall, under the window. Its book box opens at its back (-z), so -90 turns the opening toward the chair; top 0.88 m |
-| S2-09 | SchoolChair_01 | -1.58 | 0.00 | 1.00 | -90 | 0.57 x 0.68 x 1.01 | | | | Facing the desk; seat 0.50 m |
+| S2-09 | SchoolChair_01 | -1.58 | 0.00 | 1.00 | -90 | 0.57 x 0.68 x 1.01 | | (Tips back on its rear legs, if it replaces the rocking horse) | under the rear legs, (0, 0, -0.327); tip about x | Facing the desk; seat 0.50 m |
 | S2-10 | alarm_clock_01 | -2.25 | 0.883 | 1.20 | 90 | 0.13 x 0.07 x 0.17 | (Rotation, if it replaces the music box) | (Spins slowly) | base centre; spin about y | On the desk top, facing the room. Its glass face is drawn after the opaque meshes (G7) |
-| S2-11 | rubber_duck_toy | -1.40 | 0.00 | 0.35 | 0 | 0.21 x 0.30 x 0.29 | (Scaling, if it replaces the jack-in-the-box) | | base centre; grow upward | On the floor at the foot of the bed |
+| S2-11 | rubber_duck_toy | -1.40 | 0.00 | 0.35 | 0 | 0.21 x 0.30 x 0.29 | (Scaling, if it replaces the jack-in-the-box) | (Turns to face the player, if it replaces the doll) | base centre; grow upward; turn about y | On the floor at the foot of the bed |
 | S2-12 | Rocking horse (Sketchfab) | 1.85 | 0.00 | 1.45 | -135 | 0.35 x 0.90 x 0.70 * | | Rocks by itself | under the runners; rock about its x axis | Front-right corner, facing into the room. Measure its runners' curve like the rocking chair's (S1-02) |
 | S2-13 | Creepy doll (Sketchfab) | -1.40 | 0.50 | -1.55 | 0 | 0.25 x 0.20 x 0.45 * | | Slowly turns to face the player | base centre; turn about y | Sitting on the bed's pillow end. y = the mattress top: measure it in AS2 |
 | S2-14 | Teddy bear (Sketchfab) | 1.98 | 1.09 | -0.55 | -90 | 0.30 x 0.25 x 0.35 * | | | | On the drawer top |
