@@ -1,9 +1,9 @@
 #version 330 core
-// [G10] The HUD's vertex shader: flat 2D corners in pixels, each with its own colour.
-layout (location = 0) in vec2 aPos;   // pixels from the window's top-left corner
-layout (location = 1) in vec4 aColor; // alpha < 1 lets the scene show through
+// HUD vertex shader, 2D pixels + color
+layout (location = 0) in vec2 aPos;   // pixels, origin top-left
+layout (location = 1) in vec4 aColor;
 
-uniform mat4 projection; // orthographic, in pixels (Hud::end)
+uniform mat4 projection; // ortho, set in Hud::end
 
 out vec4 Color;
 

@@ -1,6 +1,5 @@
 #pragma once
-// [G5] One room: its models, its lights, the spawn point, the walkable area and the room's box.
-// Both rooms are loaded at startup, so keys 1 and 2 switch between them at once (NV4).
+// A room: models, lights, spawn point, walkable area and bounding box (G5)
 
 #include <cfloat>
 #include <iostream>
@@ -13,32 +12,29 @@
 #include "SceneObject.h"
 #include "../model/shader.h"
 
-// [G5] What horror mode or an interaction changes on a light (LT5). The default values change nothing.
+// what horror / an interaction does to a light. defaults = no change
 struct LightLayer {
-    glm::vec3 color{1.0f};  // multiplies the light's colour (the red tint, HR3)
-    float intensity = 1.0f; // multiplies its intensity (dimming, flicker)
-    glm::vec3 offset{0.0f}; // moves it (a swaying chandelier)
+    glm::vec3 color{1.0f};
+    float intensity = 1.0f;
+    glm::vec3 offset{0.0f}; // chandelier swing
 
     void clear() { *this = LightLayer{}; }
 };
 
-// [G5] One light in a room (LT1-LT5). The on/off keys 7, 8 and 9 are shared by both rooms (LT5), so
-// on/off is kept outside the Scene and passed to finalColor().
+// on/off isn't stored here because 7/8/9 are shared by both rooms, it's passed into finalColor()
 struct Light {
     enum Type { Directional, Point, Spot };
     Type type = Point;
     std::string name;
-    glm::vec3 position{0.0f};               // Point and Spot
-    glm::vec3 direction{0.0f, -1.0f, 0.0f}; // Directional and Spot: the way the light travels
-    glm::vec3 color{1.0f};                  // its base colour (the L key changes it, LT6)
+    glm::vec3 position{0.0f};               // point/spot
+    glm::vec3 direction{0.0f, -1.0f, 0.0f}; // directional/spot, direction the light travels
+    glm::vec3 color{1.0f};                  // base color (LightEffects changes this)
     float intensity = 1.0f;
-    float linear = 0.35f, quadratic = 0.44f;    // [LT3] Point and Spot: falloff = 1 / (1 + linear d + quadratic d^2), d in metres
-    float innerCone = 12.5f, outerCone = 17.5f; // [LT4] Spot: full light up to innerCone degrees from the centre, none past outerCone
+    float linear = 0.35f, quadratic = 0.44f;    // attenuation 1 / (1 + l*d + q*d^2)
+    float innerCone = 12.5f, outerCone = 17.5f; // spot cone in degrees
     LightLayer interaction, horror;
-    std::string glowObject; // [LT5] the id of the object whose own glow shows this light (the lamp's flame, the
-                            // window pane): it goes out and changes colour with the light (matchGlowsToLights)
+    std::string glowObject; // object that glows with this light (flame, window pane), see matchGlowsToLights
 
-    // Base colour x on/off x the effect layers (LT5).
     glm::vec3 finalColor(bool on) const
     {
         if (!on) return glm::vec3(0.0f);
@@ -47,28 +43,27 @@ struct Light {
     glm::vec3 finalPosition() const { return position + interaction.offset + horror.offset; }
 };
 
-// [NV5] The floor area a solid object covers, as (x, z) on the floor: the player can't walk into it.
-// Player.h adds the player's radius to it, so their body stays out of the furniture, not only their feet.
+// x/z footprint of a solid object. Player.h grows it by the player radius
 struct FloorBox {
-    std::string id; // the object's id
+    std::string id;
     glm::vec2 min{0.0f}, max{0.0f};
 };
 
 struct Scene {
     std::string name;
-    std::vector<std::unique_ptr<Model>> models; // one per object, loaded once
+    std::vector<std::unique_ptr<Model>> models;
     std::vector<SceneObject> objects;
-    std::vector<Light> lights; // at most 1 directional and 2 point lights; the flashlight is the player's (LT4, Lighting.h)
+    std::vector<Light> lights; // max 1 dir + 2 point, flashlight lives outside
 
     glm::vec3 spawn{0.0f};
-    float spawnYaw = -90.0f; // degrees; front = (cos yaw, 0, sin yaw), as in camera.h
-    glm::vec2 walkMin{-1.0f}, walkMax{1.0f};               // the walkable area on the floor, as (x, z) (SC4)
-    glm::vec3 roomMin{-1.0f, 0.0f, -1.0f}, roomMax{1.0f}; // the room's box, to frame Top, Front and Side (VW2-VW4)
-    std::vector<FloorBox> floorBoxes; // [NV5] one per solid object, from findFloorBoxes()
+    float spawnYaw = -90.0f;
+    glm::vec2 walkMin{-1.0f}, walkMax{1.0f};               // x, z
+    glm::vec3 roomMin{-1.0f, 0.0f, -1.0f}, roomMax{1.0f}; // used to frame the ortho views
+    std::vector<FloorBox> floorBoxes;
 
-    // Loads a model and places it, with its origin at `position`, turned `ry` degrees about y.
-    // Returns the new object so the caller can set more fields. The reference is only valid until the
-    // next add(). A missing model prints a warning; its object stays in the list and draws nothing.
+    // Loads + places a model and returns it so the caller can tweak it.
+    // 5ally balak: el reference byboz ma3 el add() elly ba3daha (vector realloc).
+    // a missing file just warns and the object draws nothing
     SceneObject& add(const std::string& id, const std::string& path, glm::vec3 position,
                      float ry = 0.0f, glm::vec3 pivot = glm::vec3(0.0f))
     {
@@ -94,11 +89,9 @@ struct Scene {
         return nullptr;
     }
 
-    // [NV5] Gives every solid object its floor box: the smallest (x, z) box around its model's vertices,
-    // placed where the object stands at rest (both effect layers cleared). Call it once, after the room's
-    // objects are added (each loadScene does it). The boxes stay where they are while horror mode or an
-    // interaction moves an object: of the solid ones only the rocking chair moves, rocking a few degrees
-    // in place, and the movement keys are locked while an interaction plays.
+    // el footprint beta3 kol solid object w howa fe makano, men el vertices ba3d el transform.
+    // run once after loading. the boxes don't move with horror (only the rocking chair moves and
+    // that's just a few degrees in place)
     void findFloorBoxes()
     {
         floorBoxes.clear();
@@ -113,9 +106,9 @@ struct Scene {
 
             FloorBox box{object.id, glm::vec2(FLT_MAX), glm::vec2(-FLT_MAX)};
             for (const Mesh& mesh : object.model->meshes)
-                for (const Vertex& vertex : mesh.vertices)
+                for (const Vertex& v : mesh.vertices)
                 {
-                    const glm::vec4 p = placed * glm::vec4(vertex.Position, 1.0f);
+                    const glm::vec4 p = placed * glm::vec4(v.Position, 1.0f);
                     box.min = glm::min(box.min, glm::vec2(p.x, p.z));
                     box.max = glm::max(box.max, glm::vec2(p.x, p.z));
                 }
@@ -123,8 +116,7 @@ struct Scene {
         }
     }
 
-    // Draws every visible object: the opaque parts first, then the see-through ones (glass) with
-    // blending, so what's behind the glass shows through it.
+    // opaque first, then glass with blending
     void draw(Shader& shader) const
     {
         for (const SceneObject& object : objects)
@@ -136,7 +128,7 @@ struct Scene {
 
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-        glDepthMask(GL_FALSE); // glass doesn't hide glass drawn after it
+        glDepthMask(GL_FALSE);
         for (const SceneObject& object : objects)
             if (object.visible && object.model)
             {
@@ -145,8 +137,8 @@ struct Scene {
             }
         glDepthMask(GL_TRUE);
         glDisable(GL_BLEND);
-        shader.setVec3("emissive", glm::vec3(0.0f)); // [LT1] so what's drawn next doesn't glow
-        shader.setVec3("materialGlow", glm::vec3(1.0f)); // [LT5] and its model's own glow is as in the file
+        shader.setVec3("emissive", glm::vec3(0.0f)); // reset so the next thing drawn doesn't glow
+        shader.setVec3("materialGlow", glm::vec3(1.0f));
     }
 
 private:
@@ -154,7 +146,7 @@ private:
     {
         shader.setMat4("model", object.modelMatrix());
         shader.setVec3("tint", object.color());
-        shader.setVec3("emissive", object.emissive()); // [LT1]
-        shader.setVec3("materialGlow", object.materialGlow); // [LT5]
+        shader.setVec3("emissive", object.emissive());
+        shader.setVec3("materialGlow", object.materialGlow);
     }
 };

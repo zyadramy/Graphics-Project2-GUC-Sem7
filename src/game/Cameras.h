@@ -1,8 +1,6 @@
 #pragma once
-// [CM1] [CM2] [CM3] The player's cameras: first person at the eyes, third person over the right
-// shoulder, and a camera move that blends from one camera pose to another over time. P switches
-// between first and third person with a short blend. None of this changes the projection: that stays
-// in main.cpp (and with the Top, Front and Side views, VW2-VW4).
+// Player cameras (CM1-CM3): first person, third person over the right shoulder,
+// and CameraMove for smooth blends between poses. Projection is set in main.cpp, not here.
 
 #include <algorithm>
 #include <cmath>
@@ -13,7 +11,7 @@
 #include "../engine/Scene.h"
 #include "Player.h"
 
-// Where a camera is and where it looks, as a yaw and a pitch in degrees (the same angles as Player).
+// position + yaw/pitch in degrees (same convention as Player)
 struct CameraPose {
     glm::vec3 position{0.0f};
     float yaw = -90.0f;
@@ -21,8 +19,7 @@ struct CameraPose {
 
     glm::vec3 front() const { return directionFromAngles(yaw, pitch); }
 
-    // The view matrix. Its up vector comes from the yaw, so it also works looking straight down
-    // (pitch -90, the Top view), where (0, 1, 0) would make lookAt fail.
+    // el up vector men el yaw mesh (0,1,0) 3ashan law bossena ta7t 3ala tool (top view) lookAt maybozsh
     glm::mat4 view() const
     {
         const glm::vec3 f = front();
@@ -31,8 +28,7 @@ struct CameraPose {
     }
 };
 
-// A pose at `eye` that looks at `target`: for the interaction close-ups (IN3) and the view buttons.
-// Looking straight up or down there is no yaw, so it keeps `yawIfVertical`.
+// pose at eye looking at target. straight up/down has no yaw so we keep yawIfVertical
 inline CameraPose lookAtPose(glm::vec3 eye, glm::vec3 target, float yawIfVertical = -90.0f)
 {
     CameraPose pose;
@@ -43,8 +39,7 @@ inline CameraPose lookAtPose(glm::vec3 eye, glm::vec3 target, float yawIfVertica
     return pose;
 }
 
-// [CM3] The pose part of the way (t = 0..1) from a to b. The yaw turns the short way round: from 170
-// to -170 it turns 20 degrees through 180, not 340 degrees back through 0.
+// lerp ben el poses, el yaw bylef el sekka el a2sar (170 -> -170 = 20 deg mesh 340)
 inline CameraPose blendPoses(const CameraPose& a, const CameraPose& b, float t)
 {
     CameraPose pose;
@@ -54,10 +49,8 @@ inline CameraPose blendPoses(const CameraPose& a, const CameraPose& b, float t)
     return pose;
 }
 
-// [CM3] Moves the camera from where it is to a target pose over `seconds`, easing in and out. The
-// target can move while it runs (the player walks on, or an object slides away), so update() takes the
-// target's pose again every frame. It blends only the pose, never the projection: from Top, Front or
-// Side, switch to the player's perspective view first, then blend (IN3, IN4).
+// Eases from the current pose to a target over `seconds`.
+// el target byetba3at kol frame 3ashan momken yfdal yet7arak (el player mashy, el football bey-roll)
 struct CameraMove {
     CameraPose from;
     float seconds = 0.5f;
@@ -72,7 +65,6 @@ struct CameraMove {
         running = duration > 0.0f;
     }
 
-    // This frame's pose on the way to `to`; `to` itself once the move is over.
     CameraPose update(float dt, const CameraPose& to)
     {
         if (!running)
@@ -81,13 +73,13 @@ struct CameraMove {
         const float t = std::min(elapsed / seconds, 1.0f);
         if (t >= 1.0f)
             running = false;
-        const float eased = t * t * (3.0f - 2.0f * t); // smoothstep: starts and stops gently
+        const float eased = t * t * (3.0f - 2.0f * t); // smoothstep
         return blendPoses(from, to, eased);
     }
 };
 
-// [CM2] The point on the line from `from` to `to` closest to `to` that stays inside the box lo..hi:
-// the camera stops before a wall instead of going through it. `from` must be inside the box.
+// clips the segment from->to to the box lo..hi so the camera stops before a wall.
+// from has to be inside the box
 inline glm::vec3 stopBeforeWalls(glm::vec3 from, glm::vec3 to, glm::vec3 lo, glm::vec3 hi)
 {
     float t = 1.0f;
@@ -102,28 +94,25 @@ inline glm::vec3 stopBeforeWalls(glm::vec3 from, glm::vec3 to, glm::vec3 lo, glm
 
 struct PlayerCameras {
     enum Mode { FirstPerson, ThirdPerson };
-    Mode mode = ThirdPerson; // start in third person, so the player model shows
+    Mode mode = ThirdPerson;
 
-    float eyeHeight = 1.62f; // [CM1] metres above the feet, on the 1.8 m player model
+    float eyeHeight = 1.62f; // model is 1.8m tall
 
-    // [CM2] Over the right shoulder. The camera circles a point on the right shoulder, 0.887 m away,
-    // tilted 15.2 degrees down and turned 6.7 degrees in, so the middle of the picture is on the
-    // player's line. At pitch 0 that is the fixed camera PL1 used: 0.85 m back, 0.45 m right, 1.95 m
-    // high, looking at a point 3 m ahead at 0.9 m. Circling the shoulder, rather than only tilting,
-    // keeps the head and shoulders in view when the player looks up or down.
-    float shoulderHeight = 1.72f; // the point it circles: above the feet,
-    float shoulderRight = 0.35f;  // and right of the player's middle
+    // el third person bt-lef 7awalen no2ta 3al ketf el yemeen badal ma te-tilt bas, 3ashan el ras tefdal
+    // fel frame lama nboss foo2/ta7t. 3and pitch 0 di nafs el fixed camera beta3et PL1
+    // (0.85 wara, 0.45 yemeen, 1.95 foo2, bossa 3m odam).
+    float shoulderHeight = 1.72f;
+    float shoulderRight = 0.35f;
     float distance = 0.887f;
-    float tilt = -15.16f;     // degrees down, added to the player's pitch
-    float turnIn = -6.67f;    // degrees, added to the player's yaw (negative turns left)
-    float wallMargin = 0.15f; // [CM2] the closest the camera gets to a wall, the floor or the ceiling
+    float tilt = -15.16f;     // added to pitch
+    float turnIn = -6.67f;    // added to yaw
+    float wallMargin = 0.15f;
 
-    float switchSeconds = 0.4f; // how long P's blend between first and third person takes
-    CameraMove move;            // [CM3]
-    CameraPose current;         // the pose drawn this frame
+    float switchSeconds = 0.4f; // P blend time
+    CameraMove move;
+    CameraPose current;
     bool started = false;
 
-    // [CM1] At the player's eyes, looking where they look.
     CameraPose firstPerson(const Player& player) const
     {
         CameraPose pose;
@@ -133,8 +122,7 @@ struct PlayerCameras {
         return pose;
     }
 
-    // [CM2] Behind and over the right shoulder, kept inside the room's box: it goes from the head out
-    // to the shoulder point, then back to the camera, and stops before any wall on the way.
+    // men el ras -> el ketf -> wara lel camera, w bt2af abl el 7eta fel etnen
     CameraPose thirdPerson(const Player& player, const Scene& scene) const
     {
         CameraPose pose;
@@ -149,14 +137,12 @@ struct PlayerCameras {
         return pose;
     }
 
-    // The camera of the current mode.
     CameraPose playerView(const Player& player, const Scene& scene) const
     {
         return mode == FirstPerson ? firstPerson(player) : thirdPerson(player, scene);
     }
 
-    // [VW5] Switches first and third person with a short blend. Views calls it for P and the on-screen
-    // Perspective button in normal navigation (main.cpp sets views.togglePerspective).
+    // hooked up to views.togglePerspective in main.cpp
     void togglePerspective()
     {
         mode = (mode == FirstPerson) ? ThirdPerson : FirstPerson;
@@ -164,7 +150,7 @@ struct PlayerCameras {
             move.start(current, switchSeconds);
     }
 
-    // Jumps to the current mode's camera without a blend, e.g. after a scene switch (NV4).
+    // no blend, used after a scene switch
     void snap(const Player& player, const Scene& scene)
     {
         move.running = false;
@@ -172,7 +158,7 @@ struct PlayerCameras {
         started = true;
     }
 
-    // Call once per frame, after the player moved. Returns the view matrix.
+    // every frame after the player moves
     glm::mat4 update(float dt, const Player& player, const Scene& scene)
     {
         current = move.update(dt, playerView(player, scene));
@@ -180,8 +166,8 @@ struct PlayerCameras {
         return current.view();
     }
 
-    // [PL2] The player model is hidden only in first person. While P's blend runs, it is hidden only
-    // while the camera is near the eyes, so the camera never shows the inside of the head.
+    // mesh bayen fel first person. w e7na bn-blend b P bn5abbeeh bas lama el camera t2arrab men
+    // el 3enein, 8eir keda hatshoof gowa el ras
     bool showPlayerModel(const Player& player) const
     {
         if (!move.running)

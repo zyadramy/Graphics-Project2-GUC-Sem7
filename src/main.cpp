@@ -1,21 +1,8 @@
-// [G1] The window, an OpenGL 3.3 core context and the render loop, with depth testing.
-// [G7] Draws Scene 1's models through src/model/model.h, using G5's Scene (src/engine/Scene.h).
-// [PL1] Draws the player model (src/game/PlayerModel.h). [PL2] It follows the player and faces the yaw.
-// [AU1] [AU2] The audio (src/audio/Audio.h): the background music, the horror layer and the sound
-// effects, picked each frame by src/game/GameSounds.h.
-// [NV1-NV3] [SC4] [CM1-CM3] Moves the player with the keys (src/game/Player.h) and places the first- or
-// third-person camera (src/game/Cameras.h). P (through Views) switches first and third person.
-// [HR1] H toggles horror mode (src/game/Horror.h): [HR4] objects move, [HR2] the camera shakes, [HR3] the lights change,
-// [HR5] fog and a vignette close in.
-// [LT6] L cycles the light looks (src/game/LightEffects.h).
-// [G10] [VW1-VW4] Draws the HUD over the scene (src/ui/Hud.h) with the four view buttons, and switches
-// to the Top, Front and Side cameras (src/game/Views.h).
-// [LT1-LT5] Lights the models with the room's lights and the phone flashlight (src/engine/Lighting.h).
-// [SC3] Adds the room shell (floor, walls, ceiling, window) to the room (src/game/RoomShell.h).
-// [IN1-IN6] [OB1] E inspects the object in reach (src/game/Interactions.h): the camera moves in, the object
-// animates and resets, and the camera moves back. The HUD shows the "Press E" hint and the counter.
-// [NV4] Keys 1 and 2 switch between Scene 1 and Scene 2 (src/game/SceneSwitch.h); [SC2] Scene 2 is the
-// bedroom (src/game/Scene2.h).
+// Nobody Home - DMET502 Project 2
+// main loop: window + GL 3.3 core, loads both rooms, then every frame handles input, updates the
+// game systems (game/), and draws the scene + HUD.
+// Controls: WASD/arrows move, P 1st/3rd person, T F G views, E inspect, H horror, L light look,
+// 7 8 9 lights, 1 2 rooms, Esc quit
 #define GLAD_GL_IMPLEMENTATION
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
@@ -28,31 +15,30 @@
 #include <iostream>
 
 #include "model/shader.h"
-#include "audio/Audio.h" // [AU1]
-#include "game/GameSounds.h" // [AU2]
+#include "audio/Audio.h"
+#include "game/GameSounds.h"
 #include "engine/Scene.h"
-#include "engine/Lighting.h" // [LT1]
+#include "engine/Lighting.h"
 #include "game/Scene1.h"
 #include "game/PlayerModel.h"
 #include "game/Horror.h"
-#include "game/LightEffects.h" // [LT6]
-#include "ui/Hud.h"       // [G10]
-#include "game/Views.h"   // [VW1-VW4]
-#include "game/Player.h"  // [NV1]
-#include "game/Cameras.h" // [CM1]
-#include "game/RoomShell.h" // [SC3]
-#include "game/Interactions.h" // [IN1-IN6]
-#include "game/Scene2.h"      // [SC2]
-#include "game/SceneSwitch.h" // [NV4]
+#include "game/LightEffects.h"
+#include "ui/Hud.h"
+#include "game/Views.h"
+#include "game/Player.h"
+#include "game/Cameras.h"
+#include "game/RoomShell.h"
+#include "game/Interactions.h"
+#include "game/Scene2.h"
+#include "game/SceneSwitch.h"
 
-static int framebufferWidth = 1280;
-static int framebufferHeight = 720;
+static int fbWidth = 1280;
+static int fbHeight = 720;
 
-// Keeps the picture the size of the window when it's resized.
 static void onFramebufferResize(GLFWwindow*, int width, int height)
 {
-    framebufferWidth = width;
-    framebufferHeight = height;
+    fbWidth = width;
+    fbHeight = height;
     glViewport(0, 0, width, height);
 }
 
@@ -61,8 +47,7 @@ static void onGlfwError(int code, const char* description)
     std::cerr << "GLFW error " << code << ": " << description << std::endl;
 }
 
-// The model and shader paths are relative to the repo root. If the game was started from the build
-// folder (for example by VS Code's Run button), move up to the repo root.
+// el paths relative lel repo root, fa law el game etfata7 men build/ (zay VS Code run button) netla3 folder wa7ed
 static void moveToRepoRoot()
 {
     namespace fs = std::filesystem;
@@ -81,12 +66,12 @@ int main()
         return -1;
     }
 
-    // OpenGL 3.3 core, as the spec asks and as our #version 330 core shaders need.
+    // 3.3 core 3ashan el spec 3ayza keda w el shaders #version 330
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-    GLFWwindow* window = glfwCreateWindow(framebufferWidth, framebufferHeight, "Nobody Home", nullptr, nullptr);
+    GLFWwindow* window = glfwCreateWindow(fbWidth, fbHeight, "Nobody Home", nullptr, nullptr);
     if (!window)
     {
         std::cerr << "Failed to create the window (OpenGL 3.3 core)" << std::endl;
@@ -104,131 +89,118 @@ int main()
     }
     std::cout << "OpenGL " << glGetString(GL_VERSION) << " on " << glGetString(GL_RENDERER) << std::endl;
 
-    // On high-DPI screens the framebuffer can be bigger than the window, so ask for its real size.
-    glfwGetFramebufferSize(window, &framebufferWidth, &framebufferHeight);
-    glViewport(0, 0, framebufferWidth, framebufferHeight);
+    // 3ala high DPI screens el framebuffer momken yeb2a akbar men el window
+    glfwGetFramebufferSize(window, &fbWidth, &fbHeight);
+    glViewport(0, 0, fbWidth, fbHeight);
     glfwSetFramebufferSizeCallback(window, onFramebufferResize);
 
     glEnable(GL_DEPTH_TEST);
 
     Shader modelShader("src/shaders/model.vert", "src/shaders/model.frag");
 
-    // [NV4] Both rooms load at startup (G5), so 1 and 2 switch at once. They stay two fixed objects for the
-    // whole run: LightEffects keeps each room's light values by its address.
-    double loadStart = glfwGetTime();
+    // bn-load el 2 rooms mara wa7da fel awel 3ashan 1/2 yeshta8alo 3ala tool.
+    // mamnoo3 yet7arako fel memory ba3d keda (LightEffects shayla pointers 3aleihom)
+    double t0 = glfwGetTime();
     Scene livingRoom, bedroom;
     loadScene1(livingRoom);
-    addLivingRoomShell(livingRoom); // [SC3] the floor, walls, ceiling and window
-    loadScene2(bedroom);            // [SC2] with its shell; D's models are skipped until they're in (AS2)
+    addLivingRoomShell(livingRoom);
+    loadScene2(bedroom);            // adds its own shell
     std::cout << livingRoom.name << ": " << livingRoom.objects.size() << " models, " << bedroom.name << ": "
-              << bedroom.objects.size() << " models, loaded in " << (int)((glfwGetTime() - loadStart) * 1000.0)
+              << bedroom.objects.size() << " models, loaded in " << (int)((glfwGetTime() - t0) * 1000.0)
               << " ms" << std::endl;
 
-    // [PL1] The player model.
     PlayerModel player;
     player.load("assets/models/middle_aged_man_looking_at_a_phone/scene.gltf");
 
-    // [NV1] The player, starting at the room's spawn point. [CM1-CM3] Their cameras, in third person.
     Player walker;
     walker.spawnAt(livingRoom);
     PlayerCameras cameras;
-    FrameClock frameClock; // [G9]
+    FrameClock frameClock;
 
-    // [HR1] Horror mode, off at the start.
     Horror horror;
 
-    // [IN1-IN6] E and the interactive objects (OB1): Scene 1's four, and Scene 2's once they're in the list.
     Interactions interactions;
 
-    // [AU1] The sound engine and its looping background music. With no audio device the game runs silently.
+    // law mafeesh audio device el game yekammel men 8eir sot
     Audio audio;
     if (!audio.start())
         std::cout << "No audio device found: playing without sound" << std::endl;
-    GameSounds sounds; // [AU2] the sounds of what changes each frame
+    GameSounds sounds;
 
-    // [G10] [VW1-VW4] The HUD layer, and the four views with their buttons.
     Hud hud;
     hud.init();
     Views views;
-    views.togglePerspective = [&cameras] { cameras.togglePerspective(); }; // [VW5] P and the Perspective button
-    hideShellInViews(views); // [SC3] Top hides the ceiling, Front the front wall, Side the right wall
+    views.togglePerspective = [&cameras] { cameras.togglePerspective(); };
+    hideShellInViews(views);
 
-    // [LT1-LT5] The lights' on/off keys 7, 8 and 9 (by Light::Type), kept outside the rooms so they
-    // stay as they are after a room switch, and the phone flashlight, which belongs to the player.
+    // 7/8/9 barra el rooms 3ashan mayetmase7oosh lama net2ell men room le room. el flashlight beta3et el player
     bool lightsOn[3] = {true, true, true};
     Light flashlight = makeFlashlight();
-    LightEffects lightEffects; // [LT6] the L key's look, shared by both rooms
-    SceneSwitch rooms(livingRoom, bedroom); // [NV4] 1 and 2; the game starts in the living room
+    LightEffects lightEffects;
+    SceneSwitch rooms(livingRoom, bedroom);
 
     while (!glfwWindowShouldClose(window))
     {
         if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
             glfwSetWindowShouldClose(window, true);
-        views.update(window, framebufferWidth, framebufferHeight); // [VW1] T, F, G, P and clicks on the buttons
-        handleLightKeys(window, lightsOn);                         // [LT5] 7, 8 and 9
-        lightEffects.handleKey(window, glfwGetTime());             // [LT6] L
-        // [NV4] 1 and 2 switch rooms; everything below uses the room shown now.
+        views.update(window, fbWidth, fbHeight);
+        handleLightKeys(window, lightsOn);
+        lightEffects.handleKey(window, glfwGetTime());
+        // el room switch el awel, kol 7aga ba3do btesta5dem el room el 7alya
         rooms.handleKeys(window, glfwGetTime(), walker, cameras, horror, interactions, views);
         Scene& scene = rooms.active();
-        lightEffects.update(scene, glfwGetTime());                 // [LT6] sets the lights' base colours
+        lightEffects.update(scene, glfwGetTime());
 
-        // [HR1, HR4] H toggles horror mode; it moves the active scene's objects on their own.
         horror.handleKey(window);
-        horror.update(scene, glfwGetTime(), walker.position); // [HR4] the bedroom's doll turns to the player
-        horror.updateLights(scene, flashlight); // [HR3] red lights, flickering lamps, failing flashlight
-        // [IN1-IN4] E inspects the object in reach: it locks the keys, pauses the object's horror motion (T10),
-        // moves the camera in, plays the animation, resets the object and moves the camera back.
+        horror.update(scene, glfwGetTime(), walker.position); // player pos for the doll
+        horror.updateLights(scene, flashlight);
+        // lazem abl ma el player yet7arak 3ashan E te2fel el keys fe nafs el frame
         interactions.update(window, glfwGetTime(), scene, walker, cameras, views, horror);
-        matchGlowsToLights(scene, lightsOn); // [LT5] the lamp's flame and the window follow their lights
+        matchGlowsToLights(scene, lightsOn);
 
-        // [G9] [NV1-NV3] [SC4] Move and turn the player by this frame's time, then place the camera.
         const float dt = frameClock.tick();
         walker.update(window, dt, scene);
         cameras.update(dt, walker, scene);
-        // [AU2] The sounds of what just happened (steps, bumps, views, rooms, horror, lights, E), and the
-        // horror layer under the music, which swells with horror mode.
         for (Sfx s : sounds.update(PlayerInput::read(window), dt, glfwGetTime(), walker, scene, views, cameras, horror,
                                    interactions, lightsOn, int(lightEffects.look)))
             audio.play(s);
         audio.setHorror(horror.strength());
-        const CameraPose camera = interactions.camera(cameras.current); // [IN3] [IN4] the close-up while E runs
+        const CameraPose camera = interactions.camera(cameras.current); // close-up while E is running
         const glm::mat4 view = camera.view();
-        // [PL2] Hidden only in first person, and while an interaction's camera would pass through it.
+        // mesh bayen fel first person, aw law camera el interaction hat3ady gowah
         player.visible = cameras.showPlayerModel(walker) && !interactions.hidesPlayer();
-        const glm::vec3 playerPosition = walker.position; // this frame's position and yaw, for the model
+        const glm::vec3 playerPos = walker.position;
         const float playerYaw = walker.yaw;
 
         glClearColor(0.02f, 0.02f, 0.03f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        if (framebufferWidth > 0 && framebufferHeight > 0) // 0 while the window is minimized
+        if (fbWidth > 0 && fbHeight > 0) // 0 when minimized
         {
-            float aspect = (float)framebufferWidth / (float)framebufferHeight;
+            float aspect = (float)fbWidth / (float)fbHeight;
             modelShader.use();
             modelShader.setMat4("projection", glm::perspective(glm::radians(45.0f), aspect, 0.05f, 50.0f));
-            modelShader.setMat4("view", horror.shake() * view); // [HR2] the shake is the identity when horror mode is off
-            uploadAtmosphere(modelShader, horror.strength(), !views.ortho(), framebufferWidth, framebufferHeight); // [HR5] fog (not in Top, Front, Side) and vignette
-            if (views.ortho()) // [VW2-VW4] Top, Front and Side: the view's own camera, framing the whole room
+            modelShader.setMat4("view", horror.shake() * view); // shake() is identity when horror is off
+            uploadAtmosphere(modelShader, horror.strength(), !views.ortho(), fbWidth, fbHeight);
+            if (views.ortho())
             {
-                modelShader.setMat4("projection", views.projection(scene, framebufferWidth, framebufferHeight));
-                modelShader.setMat4("view", horror.shake() * views.view(scene)); // [HR2]
+                modelShader.setMat4("projection", views.projection(scene, fbWidth, fbHeight));
+                modelShader.setMat4("view", horror.shake() * views.view(scene));
             }
-            // [LT4] The flashlight: from the phone, where the player looks (yaw and pitch), never the camera.
+            // el flashlight tal3a men el phone w bt-follow el yaw/pitch mesh el camera
             aimFlashlight(flashlight, player.phonePosition(walker.position, walker.yaw), walker.lookDirection());
-            // [LT1] The lights, and the camera position for the highlights (in Top, Front and Side, the view's own).
             uploadLights(modelShader, scene, flashlight, lightsOn,
                          views.ortho() ? cameraPosition(views.view(scene)) : camera.position);
-            views.beginDraw(scene, player); // [VW2-VW4] hides the view's walls; keeps the player shown
-            player.draw(modelShader, playerPosition, playerYaw); // before the room, which draws its glass last
+            views.beginDraw(scene, player);
+            player.draw(modelShader, playerPos, playerYaw); // abl el room 3ashan el room btersem el glass fel a5er
             scene.draw(modelShader);
             views.endDraw();
 
-            // [G10] The HUD, after the 3D scene: the view buttons (VW1).
-            hud.begin(framebufferWidth, framebufferHeight);
-            views.drawHud(hud, framebufferWidth);
-            lightEffects.drawHud(hud, glfwGetTime()); // [LT6] the look's name, for 2 s after L
-            rooms.drawHud(hud, glfwGetTime());        // [NV4] the room's name, for 2 s after 1 or 2
-            interactions.drawHud(hud, framebufferWidth, framebufferHeight); // [IN5] the hint, [IN6] the counter
+            hud.begin(fbWidth, fbHeight);
+            views.drawHud(hud, fbWidth);
+            lightEffects.drawHud(hud, glfwGetTime());
+            rooms.drawHud(hud, glfwGetTime());
+            interactions.drawHud(hud, fbWidth, fbHeight);
             hud.end();
         }
 

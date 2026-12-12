@@ -1,10 +1,7 @@
 #pragma once
-// [G10] The HUD layer: flat rectangles and text drawn over the 3D scene, after it. Positions are in
-// pixels from the window's top-left corner, like Project 1's Font.h and Button.h. It has its own small
-// shader (src/shaders/hud.vert and hud.frag), an orthographic projection in pixels and no depth test.
-// Each frame: begin(), then rect() and text() as often as needed, then end(), which draws them all in
-// one draw call. The view buttons use it (VW1); the "Press E" hint (IN5) and the objects counter (IN6)
-// can use it too.
+// HUD (G10): 2D rects + text on top of the scene, in pixels from the top-left like Project 1.
+// Own shader (hud.vert/hud.frag), ortho projection, no depth test.
+// begin() -> rect()/text() -> end(), everything goes out in one draw call
 
 #include <memory>
 #include <string>
@@ -20,7 +17,7 @@
 #include "../model/shader.h"
 
 struct Hud {
-    // Call it once after gladLoadGL: it compiles the shader and makes the vertex buffer.
+    // after gladLoadGL
     void init()
     {
         shader = std::make_unique<Shader>("src/shaders/hud.vert", "src/shaders/hud.frag");
@@ -28,7 +25,7 @@ struct Hud {
         glGenBuffers(1, &vbo);
         glBindVertexArray(vao);
         glBindBuffer(GL_ARRAY_BUFFER, vbo);
-        const GLsizei stride = 6 * sizeof(float); // x, y, r, g, b, a
+        const GLsizei stride = 6 * sizeof(float); // x y r g b a
         glEnableVertexAttribArray(0);
         glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, stride, (void*)0);
         glEnableVertexAttribArray(1);
@@ -36,7 +33,6 @@ struct Hud {
         glBindVertexArray(0);
     }
 
-    // Starts a frame, for a framebuffer `w` x `h` pixels.
     void begin(int w, int h)
     {
         width = w;
@@ -44,7 +40,7 @@ struct Hud {
         vertices.clear();
     }
 
-    // A filled rectangle: its top-left corner (x, y) and its size, in pixels.
+    // x, y = top-left corner
     void rect(float x, float y, float w, float h, glm::vec4 color)
     {
         const float corners[6][2] = {{x, y}, {x + w, y}, {x + w, y + h}, {x, y}, {x + w, y + h}, {x, y + h}};
@@ -52,8 +48,7 @@ struct Hud {
             vertices.insert(vertices.end(), {c[0], c[1], color.r, color.g, color.b, color.a});
     }
 
-    // An outline `thickness` pixels wide around the outside of a rectangle, as four strips, so whatever
-    // is inside it stays see-through.
+    // el border barra el rect 4 strips, w gowa yefdal transparent
     void frame(float x, float y, float w, float h, float thickness, glm::vec4 color)
     {
         const float t = thickness;
@@ -63,8 +58,7 @@ struct Hud {
         rect(x + w, y, t, h, color);             // right
     }
 
-    // Text in Font.h's 5 x 7 dot letters, with its top-left corner at (x, y). `dot` is one dot's size in
-    // pixels, so the text is 7 dots tall. Whole-pixel positions and sizes keep the letters sharp.
+    // 5x7 font from Font.h. dot = pixel size of one dot (keep it a whole number or it gets blurry)
     void text(const std::string& s, float x, float y, float dot, glm::vec4 color)
     {
         Font::drawText([&](float rx, float ry, float rw, float rh, float, float, float) { rect(rx, ry, rw, rh, color); },
@@ -72,19 +66,19 @@ struct Hud {
     }
     static float textWidth(const std::string& s, float dot) { return Font::textWidth(s, dot); }
 
-    // Draws the frame over the scene, then puts back the state the 3D scene uses.
+    // draws everything and restores the GL state for the 3D pass
     void end()
     {
         if (vertices.empty() || width <= 0 || height <= 0)
             return;
         const GLboolean depth = glIsEnabled(GL_DEPTH_TEST), cull = glIsEnabled(GL_CULL_FACE), blend = glIsEnabled(GL_BLEND);
-        glDisable(GL_DEPTH_TEST); // the HUD is always on top
-        glDisable(GL_CULL_FACE);  // the y-down projection flips the corners' winding
-        glEnable(GL_BLEND);       // see-through panels
+        glDisable(GL_DEPTH_TEST);
+        glDisable(GL_CULL_FACE);  // y-down projection flips the winding
+        glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
         shader->use();
-        // x from 0 (left) to width, y from 0 (top) to height: bottom and top are swapped, so y points down.
+        // top/bottom swapped so y goes down
         shader->setMat4("projection", glm::ortho(0.0f, (float)width, (float)height, 0.0f));
         glBindVertexArray(vao);
         glBindBuffer(GL_ARRAY_BUFFER, vbo);
@@ -98,8 +92,8 @@ struct Hud {
     }
 
 private:
-    std::unique_ptr<Shader> shader; // Shader reads its files in its constructor, so it's made in init()
+    std::unique_ptr<Shader> shader; // pointer 3ashan el Shader bey-load el files fel constructor (lazem GL yeb2a gahez)
     unsigned int vao = 0, vbo = 0;
-    std::vector<float> vertices; // 6 floats per corner, 6 corners per rectangle
+    std::vector<float> vertices;
     int width = 0, height = 0;
 };

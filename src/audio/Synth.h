@@ -1,8 +1,8 @@
 #pragma once
-// [AU2] kol sound fel game is synthesized lama el game yebda2: simple waves (sine,
+// kol sound fel game is synthesized lama el game yebda2: simple waves (sine,
 // square, triangle, noise) shaped by volume envelope. mafeesh sound files, so no license,
 // wala 7aga to put in the zip, wala 7aga can go missing on another machine
-// A clip is mono, with 32-bit float samples between -1 and 1 and SampleRate samples per second.
+// clip = mono float samples in -1..1 at SampleRate
 // Header-only: mesh me7tageen net8ayar 7aga fe CMakeLists.txt
 
 #include <algorithm>
@@ -42,8 +42,7 @@ inline float envelope(float t, float attack, float length) {
 
 inline Clip silence(float seconds) { return Clip(std::size_t(seconds * SampleRate), 0.0f); }
 
-// A sound whose pitch can slide: freq(t) is the frequency at time t, and voice(t, phase) is the sample.
-// The phase is added up step by step, so a sliding pitch stays smooth.
+// sliding pitch: freq(t) gives the Hz, voice(t, phase) the sample. phase is accumulated so slides stay smooth
 template <typename Freq, typename Voice>
 Clip sweep(float seconds, Freq freq, Voice voice) {
     Clip clip = silence(seconds);
@@ -72,11 +71,10 @@ inline Clip limit(Clip clip) { // bey5alli kol sample ben -1 w 1
     return clip;
 }
 
-// A sound that stops at `length`: the envelope above, but silent after it (the envelope alone would
-// rise again past its length).
+// envelope but 0 after length (otherwise it comes back up)
 inline float burst(float t, float attack, float length) { return t >= length ? 0.0f : envelope(t, attack, length); }
 
-// A one-pole low-pass filter: keeps the low part of a sound and softens the hiss above `cutoff` Hz.
+// one-pole low pass
 struct LowPass {
     float y = 0.0f;
     float run(float x, float cutoff) {
@@ -86,7 +84,7 @@ struct LowPass {
     }
 };
 
-// Scales a clip so its loudest sample is `peak`: every effect gets the level chosen for it.
+// scale so the loudest sample = peak
 inline Clip normalize(Clip clip, float peak) {
     float loudest = 0.0f;
     for (float s : clip) loudest = std::max(loudest, std::fabs(s));
@@ -95,8 +93,7 @@ inline Clip normalize(Clip clip, float peak) {
     return clip;
 }
 
-// Makes a loop seamless: the clip is made `fade` seconds longer than the loop, and that extra tail is
-// faded into the start, so the end runs straight on into the beginning without a click.
+// seamless loop: render `fade` sec extra and crossfade the tail into the start (no click)
 inline Clip loopSeamless(Clip clip, float fade) {
     const std::size_t n = std::size_t(fade * SampleRate), loop = clip.size() - n;
     for (std::size_t i = 0; i < n; ++i) {
@@ -107,8 +104,7 @@ inline Clip loopSeamless(Clip clip, float fade) {
     return clip;
 }
 
-// A bell or music-box note: three partials that aren't whole multiples of the note (that's what makes
-// it a bell), the higher ones dying away faster.
+// bell / music box note - 3 inharmonic partials, higher ones decay faster
 inline void addBell(Clip& clip, float freq, float start, float length, float volume) {
     const float ratio[3] = {1.0f, 2.76f, 5.40f}, level[3] = {1.0f, 0.45f, 0.2f};
     const std::size_t first = std::size_t(start * SampleRate), count = std::size_t(length * SampleRate);
@@ -117,13 +113,12 @@ inline void addBell(Clip& clip, float freq, float start, float length, float vol
         float s = 0.0f;
         for (int k = 0; k < 3; ++k)
             s += level[k] * std::sin(2.0f * Pi * freq * ratio[k] * t) * std::exp(-t * (4.0f + 6.0f * float(k)) / length);
-        const float ends = std::min(1.0f, (length - t) / (0.05f * length)); // the last 5% fades to exactly 0
+        const float ends = std::min(1.0f, (length - t) / (0.05f * length)); // last 5% -> 0
         clip[first + i] += volume * s * std::min(1.0f, t / 0.003f) * ends;
     }
 }
 
-// A soft, deep knock (a heartbeat, a door): a low sine that drops a little in pitch and dies away fast.
-// The octave above is added so laptop speakers, which can't play very low notes, still sound it.
+// low knock (heartbeat, door). octave on top because laptop speakers can't do the low one
 inline void addThump(Clip& clip, float start, float freq, float length, float volume) {
     const std::size_t first = std::size_t(start * SampleRate), count = std::size_t(length * SampleRate);
     float phase = 0.0f;
@@ -135,10 +130,9 @@ inline void addThump(Clip& clip, float start, float freq, float length, float vo
     }
 }
 
-// --- [AU2] The sound effects, each at its own level (normalize). They all start and end in silence.
+// --- sound effects
 
-// One footstep on the old wooden floor: a soft low knock with a little scuff. Two versions, a bit
-// different in pitch, so the left and right feet don't sound like the same click again and again.
+// footstep on wood. left/right slightly different pitch so it doesn't sound like a loop
 inline Clip footstep(int foot) {
     const float length = 0.16f, pitch = foot == 0 ? 82.0f : 74.0f;
     Noise noise;
@@ -153,8 +147,7 @@ inline Clip footstep(int foot) {
                      0.35f);
 }
 
-// E starts an inspection: two bells half a step apart (E5 and F5), so the chime never quite sounds
-// right, over a soft low hum.
+// E: two bells a half step apart (E5 + F5) so it sounds a bit wrong, plus a hum
 inline Clip interact() {
     Clip c = silence(1.4f);
     addBell(c, 659.25f, 0.00f, 1.30f, 0.30f);
@@ -163,7 +156,7 @@ inline Clip interact() {
     return normalize(c, 0.45f);
 }
 
-// Walking into a wall or the furniture: a dull, heavy thud.
+// bump
 inline Clip bump() {
     const float length = 0.22f;
     Noise noise;
@@ -176,7 +169,7 @@ inline Clip bump() {
                      0.6f);
 }
 
-// T, F, G or P changes the view: a short airy whoosh, rising.
+// view switch whoosh
 inline Clip viewSwitch() {
     const float length = 0.32f;
     Noise noise;
@@ -189,16 +182,15 @@ inline Clip viewSwitch() {
     return normalize(c, 0.25f);
 }
 
-// 1 or 2 changes the room: a door creaks open and thuds shut. The creak is the hinge sticking and
-// slipping: a fast train of tiny clicks whose rate and pitch wander.
+// room switch: door creak + shut. creak = lots of tiny clicks with wobbling rate/pitch
 inline Clip sceneSwitch() {
     Clip c = silence(1.3f);
     Noise noise;
     const float creak = 0.85f;
     for (float at = 0.0f; at < creak;) {
-        const float rate = 38.0f + 22.0f * std::sin(2.0f * Pi * 1.7f * at) + 8.0f * noise.next(); // clicks per second
-        const float ping = 650.0f + 250.0f * std::sin(2.0f * Pi * 0.9f * at);                    // each click's pitch
-        const float swell = std::sin(Pi * at / creak);                                            // louder in the middle
+        const float rate = 38.0f + 22.0f * std::sin(2.0f * Pi * 1.7f * at) + 8.0f * noise.next(); // clicks/s
+        const float ping = 650.0f + 250.0f * std::sin(2.0f * Pi * 0.9f * at);
+        const float swell = std::sin(Pi * at / creak);
         const std::size_t first = std::size_t(at * SampleRate), count = std::size_t(0.012f * SampleRate);
         for (std::size_t i = 0; i < count && first + i < c.size(); ++i) {
             const float t = float(i) / SampleRate;
@@ -206,12 +198,11 @@ inline Clip sceneSwitch() {
         }
         at += 1.0f / std::max(rate, 15.0f);
     }
-    addThump(c, 0.92f, 70.0f, 0.35f, 0.9f); // the door shuts
+    addThump(c, 0.92f, 70.0f, 0.35f, 0.9f); // shut
     return normalize(c, 0.5f);
 }
 
-// H turns horror mode on: the sting. A low boom that sinks, under three shrill notes half a step
-// apart (B flat 5, B5, C6) that hit at once and fade, with a hiss at the start.
+// horror on sting: falling boom + Bb5/B5/C6 cluster + hiss
 inline Clip horrorOn() {
     Clip c = sweep(2.2f, [](float t) { return 58.0f - 26.0f * std::min(t / 1.2f, 1.0f); },
                    [](float t, float wave_phase) { return 0.9f * (sine(wave_phase) + 0.4f * sine(2.0f * wave_phase)) * envelope(t, 0.01f, 2.2f); });
@@ -227,7 +218,7 @@ inline Clip horrorOn() {
     return normalize(c, 0.85f);
 }
 
-// H turns horror mode off: the dread lets go, a soft tone sinking away.
+// horror off
 inline Clip horrorOff() {
     const float length = 1.0f;
     return normalize(sweep(length, [&](float t) { return 330.0f * std::pow(1.0f / 3.0f, t / length); },
@@ -235,7 +226,7 @@ inline Clip horrorOff() {
                      0.3f);
 }
 
-// 7, 8, 9 or L changes the lights: an old switch's small mechanical click.
+// light switch click
 inline Clip lightSwitch() {
     const float length = 0.05f;
     Noise noise;
@@ -248,16 +239,14 @@ inline Clip lightSwitch() {
                      0.3f);
 }
 
-// --- [AU2] The background music: a 24 second loop. A low drone on A (two notes a quarter of a hertz
-// apart, so it slowly beats) with its fifth breathing in and out, wind that rises and falls, and an
-// old music box playing a few notes of A minor, two of them a little out of tune. It changes slowly,
-// so it can loop for the whole game without being noticed.
+// --- background music, 24s loop
+// drone on A (2 oscillators 0.25Hz apart so it beats) + fifth + wind + detuned music box in A minor
 inline Clip music() {
     const float loop = 24.0f, fade = 1.0f;
     Clip c = silence(loop + fade);
     Noise noise;
     LowPass wind1, wind2;
-    auto at = [](double freq, double t) { return float(std::sin(2.0 * 3.14159265358979 * freq * t)); }; // exact over 25 s
+    auto at = [](double freq, double t) { return float(std::sin(2.0 * 3.14159265358979 * freq * t)); }; // double so it doesn't drift
     for (std::size_t i = 0; i < c.size(); ++i) {
         const double t = double(i) / SampleRate;
         const float drone = 0.30f * (at(55.0, t) + 0.35f * at(110.0, t) + 0.15f * at(165.0, t)) +
@@ -273,9 +262,7 @@ inline Clip music() {
     return normalize(loopSeamless(c, fade), 0.5f);
 }
 
-// --- [AU2] The horror layer, an 8 second loop played under the music while horror mode is on (its
-// volume follows Horror::strength()): a heartbeat, 75 beats a minute, and a thin high whine of two
-// notes half a step apart, wavering.
+// --- horror layer, 8s loop: heartbeat at 75bpm + high whine
 inline Clip horrorLoop() {
     const float loop = 8.0f, fade = 0.5f;
     Clip c = silence(loop + fade);
@@ -292,7 +279,6 @@ inline Clip horrorLoop() {
     return normalize(loopSeamless(c, fade), 0.6f);
 }
 
-// The clip for one effect.
 inline Clip make(Sfx s) {
     switch (s) {
         case Sfx::StepLeft:    return footstep(0);
