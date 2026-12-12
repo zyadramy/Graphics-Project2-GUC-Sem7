@@ -1,13 +1,10 @@
 #pragma once
-// [AU1] audio through miniaudio (external/miniaudio, public domain): engine wa7ed with global
-//       volume (0 le 10) w mute
-// [AU2] The looping background music, the horror layer under it (its volume follows horror mode) and
-//       the sound effects; several can play at once.
+// audio through miniaudio (external/miniaudio, public domain): engine wa7ed with global
+// volume (0 le 10) w mute. music loop + horror loop + sfx (AU1, AU2)
 // Kol sot gay men Synth.h w byetsallem le miniaudio men el memory b esm, fa mesh
 // me7tageen sound files. Law el machine mafihash audio device, start() btefshal w ay
 // call tanya mesh bte3mel 7aga: El game beyshta8al men 8eir sot badal ma ye2a3.
-// The implementation of miniaudio is compiled once, in audio/miniaudio.cpp. This file only needs
-// its declarations.
+// miniaudio implementation is in audio/miniaudio.cpp
 
 #include <algorithm>
 #include "miniaudio.h"
@@ -28,7 +25,7 @@ public:
         if (ready) ma_engine_uninit(&engine); // kaman removes the registered clips
     }
 
-    // Opens the default audio device, builds every sound and starts the music. False means no sound.
+    // false = no audio device
     bool start() {
         if (ma_engine_init(nullptr, &engine) != MA_SUCCESS) return false;
         ready = true;
@@ -50,8 +47,7 @@ public:
             ma_sound_start(&music);
         }
 
-        // [AU2] The horror layer: it plays all the time, silent until setHorror() turns it up, so it
-        // swells in and out smoothly with horror mode.
+        // horror layer loops the whole time at volume 0, setHorror() fades it in
         horrorClip = Synth::horrorLoop();
         ma_resource_manager_register_decoded_data(sounds, "horror", horrorClip.data(), horrorClip.size(),
                                                   ma_format_f32, 1, Synth::SampleRate);
@@ -65,20 +61,19 @@ public:
         return true;
     }
 
-    // [AU2] fire and forget, same effect momken overlap m3 nafso (two footsteps close together, say).
+    // fire and forget, same effect momken overlap m3 nafso
     void play(Sfx s) {
         if (!ready) return;
         ma_engine_play_sound(&engine, name(s), nullptr);
     }
 
-    // [AU2] [HR1] Horror mode's strength (Horror::strength(), 0 to 1), once per frame: the horror layer
-    // swells with it and the music sinks a little under it.
+    // every frame with Horror::strength(). music gets a bit quieter as the horror layer comes in
     void setHorror(float strength) {
         if (musicReady) ma_sound_set_volume(&music, MusicVolume * (1.0f - 0.4f * strength));
         if (horrorReady) ma_sound_set_volume(&horror, HorrorVolume * strength);
     }
 
-    // [AU1] the global volume and mute (from Project 1; not on a key in this game).
+    // volume/mute from Project 1 (not bound to any key here)
     void louder()     { level = std::min(level + 1, MaxLevel); muted = false; applyVolume(); }
     void quieter()    { level = std::max(level - 1, 0); applyVolume(); }
     void toggleMute() { muted = !muted; applyVolume(); }
@@ -88,7 +83,7 @@ public:
 
 private:
     static constexpr int SfxCount = int(Sfx::Count);
-    static constexpr float MusicVolume = 0.6f, HorrorVolume = 0.8f; // [AU2]
+    static constexpr float MusicVolume = 0.6f, HorrorVolume = 0.8f;
 
     ma_engine engine{};
     ma_sound music{}, horror{};

@@ -1,14 +1,9 @@
 #pragma once
-// [VW1] The four views. T, F and G switch to Top, Front and Side; the same key again goes back to normal
-// navigation. P is Perspective: in normal navigation it calls togglePerspective() (first/third person,
-// CM2); in Top, Front or Side it goes back to normal navigation, in the mode used last (key map, T3).
-// A click on a button does the same as its key. Only the camera changes, so the player can move in
-// every view.
-// [VW2] Top: straight down on the whole room, with the back wall at the top of the screen.
-// [VW3] Front: from the front wall toward the back wall (-z).
-// [VW4] Side: from the right wall toward the left wall (-x).
-// Top, Front and Side are orthographic. They frame the current Scene's room box (roomMin, roomMax) at
-// the window's aspect, above the buttons, so they re-frame after a resize or a scene switch (T5, T7).
+// Top / Front / Side / Perspective views (VW1-VW5)
+// T, F, G toggle the ortho views (same key again goes back). P swaps first/third person, or leaves an
+// ortho view. Buttons do the same as the keys. Only the camera changes so you can still walk around.
+// The ortho cameras fit the room box (roomMin/roomMax) above the buttons, recomputed every frame
+// so resizing and switching rooms just work.
 
 #include <algorithm>
 #include <functional>
@@ -33,18 +28,16 @@ enum class View { Normal, Top, Front, Side };
 struct Views {
     View mode = View::Normal;
 
-    // [VW2-VW4] The objects each view hides, by id, so walls don't block its camera: the ceiling in Top,
-    // the front wall in Front and the right wall in Side. Empty until the room shells exist (SC3); then
-    // list both rooms' ids here. An id the current room doesn't have is skipped.
+    // ids hidden per view so walls don't block the camera (ceiling / front wall / right wall).
+    // filled in by hideShellInViews() in RoomShell.h
     std::vector<std::string> hideInTop, hideInFront, hideInSide;
 
-    // [VW1] P's first/third-person switch belongs to the cameras (CM2). Until they're joined, this stub
-    // only prints a line; then main.cpp sets it to the camera's own switch.
+    // placeholder, main.cpp replaces it with the camera's toggle
     std::function<void()> togglePerspective = [] { std::cout << "[VW1] P: first/third person comes with CM2" << std::endl; };
 
     bool ortho() const { return mode != View::Normal; }
 
-    // [VW1] Reads the view keys and the mouse. Call it once per frame, before drawing.
+    // keys + mouse, once per frame before drawing
     void update(GLFWwindow* window, int width, int height)
     {
         buttons.layout(width, height);
@@ -53,18 +46,18 @@ struct Views {
         for (int i = 0; i < 4; ++i)
         {
             const bool down = glfwGetKey(window, keys[i]) == GLFW_PRESS;
-            if (down && !keyWasDown[i]) // once per press, not every frame while it's held
+            if (down && !keyWasDown[i])
                 press(i);
             keyWasDown[i] = down;
         }
 
-        // The cursor is in window coordinates and the buttons in framebuffer pixels (more on high-DPI screens).
-        double mouseX = 0.0, mouseY = 0.0;
-        int windowW = 0, windowH = 0;
-        glfwGetCursorPos(window, &mouseX, &mouseY);
-        glfwGetWindowSize(window, &windowW, &windowH);
-        hovered = (windowW > 0 && windowH > 0)
-                      ? buttons.at(float(mouseX * width / windowW), float(mouseY * height / windowH))
+        // el cursor b window coords w el buttons b framebuffer pixels (bey5telfo 3ala high DPI)
+        double mx = 0.0, my = 0.0;
+        int winW = 0, winH = 0;
+        glfwGetCursorPos(window, &mx, &my);
+        glfwGetWindowSize(window, &winW, &winH);
+        hovered = (winW > 0 && winH > 0)
+                      ? buttons.at(float(mx * width / winW), float(my * height / winH))
                       : -1;
         const bool mouseDown = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
         if (mouseDown && !mouseWasDown && hovered >= 0)
@@ -72,11 +65,11 @@ struct Views {
         mouseWasDown = mouseDown;
     }
 
-    // [VW1] Button 0-3 (Top, Front, Side, Perspective) was pressed, by its key or by a click.
+    // 0 top, 1 front, 2 side, 3 perspective
     void press(int button)
     {
         flashUntil[button] = glfwGetTime() + 0.15;
-        if (button == 3) // Perspective
+        if (button == 3)
         {
             if (ortho())
                 mode = View::Normal;
@@ -88,21 +81,19 @@ struct Views {
         mode = (mode == pressed) ? View::Normal : pressed;
     }
 
-    // [VW2-VW4] The view matrix: a camera outside the room, looking at its centre.
     glm::mat4 view(const Scene& scene) const
     {
         const glm::vec3 centre = (scene.roomMin + scene.roomMax) * 0.5f;
-        const float distance = glm::length(scene.roomMax - scene.roomMin); // outside the room on every side
+        const float dist = glm::length(scene.roomMax - scene.roomMin); // far enough to be outside on every side
         glm::vec3 out, up;
         axes(out, up);
-        return glm::lookAt(centre + out * distance, centre, up);
+        return glm::lookAt(centre + out * dist, centre, up);
     }
 
-    // [VW2-VW4] The orthographic projection that fits the whole room box in the window above the
-    // buttons, with a margin, at the window's aspect (nothing is stretched).
+    // ortho projection bey-fit el room kollaha foo2 el buttons men 8eir stretching
     glm::mat4 projection(const Scene& scene, int width, int height) const
     {
-        // The room box's 8 corners in the camera's coordinates give its width, height and depth on screen.
+        // room corners in view space -> size on screen
         const glm::mat4 v = view(scene);
         glm::vec3 lo(1e9f), hi(-1e9f);
         for (int i = 0; i < 8; ++i)
@@ -114,22 +105,20 @@ struct Views {
             hi = glm::max(hi, p);
         }
 
-        // Metres per pixel: whichever the room's width or height needs more of.
+        // metres per pixel, bna5od el axis el adya2
         const float margin = 4.0f * buttons.dot;
-        const float freeHeight = height - buttons.reserved; // the part of the window above the buttons
+        const float freeH = height - buttons.reserved; // space above the buttons
         const float perPixel = std::max((hi.x - lo.x) / std::max(width - 2.0f * margin, 1.0f),
-                                        (hi.y - lo.y) / std::max(freeHeight - 2.0f * margin, 1.0f));
-        // The room's centre goes to the middle of that part, freeHeight / 2 pixels below the window's top.
-        const glm::vec2 centre((lo.x + hi.x) * 0.5f, (lo.y + hi.y) * 0.5f);
-        const float left = centre.x - width * 0.5f * perPixel, right = centre.x + width * 0.5f * perPixel;
-        const float top = centre.y + freeHeight * 0.5f * perPixel, bottom = top - height * perPixel;
-        // The camera looks down -z, so the room is -hi.z to -lo.z in front of it; 1 m spare on each side.
+                                        (hi.y - lo.y) / std::max(freeH - 2.0f * margin, 1.0f));
+        const glm::vec2 c((lo.x + hi.x) * 0.5f, (lo.y + hi.y) * 0.5f);
+        const float left = c.x - width * 0.5f * perPixel, right = c.x + width * 0.5f * perPixel;
+        const float top = c.y + freeH * 0.5f * perPixel, bottom = top - height * perPixel;
+        // camera looks down -z, +1m spare on near/far
         return glm::ortho(left, right, bottom, top, -hi.z - 1.0f, -lo.z + 1.0f);
     }
 
-    // [VW2-VW4] Call before drawing the player and the room, and endDraw() after them. It hides this
-    // view's objects, and in Top, Front and Side it shows the player model even if first person hid it
-    // (PL2). endDraw() puts back only what this changed, so it never undoes anything else that hid them.
+    // nendahlha abl el rasm w endDraw() ba3do. bt5abby 7etan el view w bt-show el player fel ortho views.
+    // endDraw btraga3 bas elly beginDraw 8ayarto
     void beginDraw(Scene& scene, PlayerModel& player)
     {
         for (const std::string& id : hiddenIds())
@@ -154,8 +143,7 @@ struct Views {
         shownPlayer = nullptr;
     }
 
-    // [VW1] The buttons, plus a caption in Top, Front and Side saying how to go back. Call it between
-    // Hud::begin() and Hud::end().
+    // between Hud::begin() and Hud::end()
     void drawHud(Hud& hud, int width) const
     {
         const double now = glfwGetTime();
@@ -177,19 +165,18 @@ private:
     ViewButtons buttons;
     bool keyWasDown[4] = {};
     bool mouseWasDown = false;
-    int hovered = -1;              // the button under the mouse, or -1
-    double flashUntil[4] = {};     // a pressed button flashes until this time
-    std::vector<SceneObject*> hiddenNow; // what beginDraw() hid, for endDraw()
-    PlayerModel* shownPlayer = nullptr;  // the player model if beginDraw() showed it
+    int hovered = -1;
+    double flashUntil[4] = {};
+    std::vector<SceneObject*> hiddenNow;
+    PlayerModel* shownPlayer = nullptr;
 
-    // Which way the camera is from the room's centre, and which way is up on the screen.
     void axes(glm::vec3& out, glm::vec3& up) const
     {
         switch (mode)
         {
-        case View::Top:   out = {0, 1, 0}; up = {0, 0, -1}; break; // above; the back wall (-z) at the top of the screen
-        case View::Front: out = {0, 0, 1}; up = {0, 1, 0};  break; // past the front wall (+z)
-        default:          out = {1, 0, 0}; up = {0, 1, 0};  break; // Side: past the right wall (+x)
+        case View::Top:   out = {0, 1, 0}; up = {0, 0, -1}; break; // back wall at the top of the screen
+        case View::Front: out = {0, 0, 1}; up = {0, 1, 0};  break;
+        default:          out = {1, 0, 0}; up = {0, 1, 0};  break; // side, from the right wall
         }
     }
 
