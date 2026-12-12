@@ -11,11 +11,11 @@
 <rect width="1920" height="1080" fill="#040507" opacity="0.7"/>
 <rect x="0" y="150" width="1920" height="590" fill="url(#band)"/>
 <rect width="1920" height="1080" fill="url(#vignette)"/>
-<text x="960" y="250" text-anchor="middle" style="font-family:Georgia,'Times New Roman',serif;font-size:84px;fill:#EFE7DA;font-weight:600">Team name</text>
+<text x="960" y="250" text-anchor="middle" style="font-family:Georgia,'Times New Roman',serif;font-size:84px;fill:#EFE7DA;font-weight:600">Gráficos Rápidos</text>
 <rect x="660" y="298" width="600" height="4" rx="2" fill="#8E1B1B"/>
-<text x="960" y="410" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:56px;fill:#EFE7DA">Student name 1</text>
-<text x="960" y="500" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:56px;fill:#EFE7DA">Student name 2</text>
-<text x="960" y="590" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:56px;fill:#EFE7DA">Student name 3</text>
-<text x="960" y="680" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:56px;fill:#EFE7DA">Student name 4</text>
+<text x="960" y="410" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:56px;fill:#EFE7DA">Ziad Ramy Mohamed</text>
+<text x="960" y="500" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:56px;fill:#EFE7DA">Abdulrahman Elzeny</text>
+<text x="960" y="590" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:56px;fill:#EFE7DA">Abdulrahman Osama</text>
+<text x="960" y="680" text-anchor="middle" style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:56px;fill:#EFE7DA">Mohannad Tamer</text>
 
 </svg>
