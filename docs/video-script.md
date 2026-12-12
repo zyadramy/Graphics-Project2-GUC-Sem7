@@ -15,11 +15,11 @@ The cards are in [video/cards/](video/cards/) as 1920x1080 PNGs, with their SVG 
 | 1 | University name and logo | 0:00-0:05 | `01-university.png` | German University in Cairo, with the GUC logo |
 | 2 | Course name and semester | 0:05-0:10 | `02-course.png` | DMET 502 Computer Graphics, Winter 2026 |
 | 3 | Project name | 0:10-0:15 | `03-project.png` | The game's name over the living room |
-| 4 | Students' names | 0:15-0:20 | `04-team.png` | Placeholders until the names are filled in (below) |
+| 4 | Students' names | 0:15-0:20 | `04-team.png` | Gráficos Rápidos and the 4 students |
 | 5 | The game (below) | 0:20-3:40 | - | The recording with the voiceover |
 | 6 | Thank you | 3:40-3:45 | `06-thank-you.png` | Also the credits: CC-BY models need their authors named |
 
-To fill in the real names, the team name, the game's name or the credits (from the repo root):
+The script's defaults are the real team name, students and credits. To change any of them, or the game's name (from the repo root):
 
 ```text
 powershell -ExecutionPolicy Bypass -File tools\make_video_cards.ps1 -TeamName "Our team" -Students "Name 1","Name 2","Name 3","Name 4"
@@ -61,7 +61,7 @@ Bonus (cut the line if the sounds aren't done): add "Every step, door and chime 
 | Voiceover | C (VD2) | Any microphone in a quiet room, recorded separately from the gameplay, reading from the table above |
 | Edit | C (VD3) | Any editor that takes PNG and audio, e.g. Clipchamp (built into Windows 11) or DaVinci Resolve. Each card 5 s with a short fade |
 
-- [ ] Real team name and student names on card 4
+- [x] Real team name and student names on card 4
 - [x] Credits complete on card 6: the 6 CC BY authors, Poly Haven and the libraries
 - [ ] Recording shows every row above, in both rooms, mostly in third person
 - [ ] Each E is shown once out of range (nothing happens) and then in range

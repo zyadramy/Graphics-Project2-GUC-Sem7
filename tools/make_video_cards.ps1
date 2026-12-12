@@ -8,7 +8,8 @@
   -LivingRoomImage / -BedroomImage and run the script again. The PNGs are exported with
   Microsoft Edge (headless), which ships with Windows.
 
-  Usage (from the repo root):
+  Usage (from the repo root; the defaults are our team name and the 4 students):
+    powershell -ExecutionPolicy Bypass -File tools\make_video_cards.ps1
     powershell -ExecutionPolicy Bypass -File tools\make_video_cards.ps1 -TeamName "Our team" -Students "Name 1","Name 2","Name 3","Name 4"
   Other options:
     -GameName "Nobody Home"                     the title on card 3 and the thank-you card
@@ -19,8 +20,8 @@
 #>
 param(
   [string]$GameName = 'Nobody Home',
-  [string]$TeamName = 'Team name',
-  [string[]]$Students = @('Student name 1', 'Student name 2', 'Student name 3', 'Student name 4'),
+  [string]$TeamName = "Gr$([char]0xE1)ficos R$([char]0xE1)pidos", # Graficos Rapidos with accented a's: [char] keeps this file ASCII for PowerShell 5.1
+  [string[]]$Students = @('Ziad Ramy Mohamed', 'Abdulrahman Elzeny', 'Abdulrahman Osama', 'Mohannad Tamer'),
   [string[]]$Credits = @(
     'The player: "Middle aged man looking at a phone" by Karthik PK',
     '"Music Box" by HenryP-F',
